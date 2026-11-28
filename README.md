@@ -6,6 +6,8 @@
 **Project Type:** Web-Based Astronomical Exploration and Analysis Platform  
 **Tagline:** Explore the Invisible. Discover the Unexpected.
 
+<img width="1672" height="941" alt="image" src="https://github.com/user-attachments/assets/3700ab21-18a8-4aa3-8a18-44bf99b106b7" />
+
 ---
 
 ## 1. System Overview
