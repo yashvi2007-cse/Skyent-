@@ -60,22 +60,22 @@ export const FITSModal: React.FC<FITSModalProps> = ({
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-      <div className="relative w-full max-w-3xl bg-slate-900 rounded-2xl border border-slate-700 shadow-2xl p-6 space-y-4 max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div className="relative w-full max-w-3xl bg-astro-900 rounded-2xl border border-astro-700 shadow-2xl p-6 space-y-4 max-h-[90vh] flex flex-col font-sans">
         {/* Modal Header */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div className="flex items-center justify-between pb-3 border-b border-astro-700">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
+            <div className="p-2 rounded-xl bg-cyan-950 border border-cyan-800 text-cyan-glow">
               <FileCode className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <h2 className="text-sm font-bold text-astro-text flex items-center gap-2">
                 <span>FITS Scientific Header Inspector</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-astro-950 text-cyan-glow border border-astro-700">
                   STANDARD IAU 2880-BYTE CARDS
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-astro-muted">
                 {uploadedFITS ? 'Inspecting Uploaded Custom FITS File' : `Active Field: ${selectedField.name}`}
               </p>
             </div>
@@ -83,24 +83,24 @@ export const FITSModal: React.FC<FITSModalProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1.5 rounded-lg text-astro-muted hover:text-white hover:bg-astro-850 transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Upload Custom FITS File Section */}
-        <div className="p-3.5 rounded-xl bg-slate-950/70 border border-dashed border-slate-700 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2.5 text-slate-300">
-            <UploadCloud className="w-5 h-5 text-cyan-400" />
+        <div className="p-3.5 rounded-xl bg-astro-950 border border-dashed border-astro-700 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2.5 text-astro-text">
+            <UploadCloud className="w-5 h-5 text-cyan-glow" />
             <div>
               <span className="font-semibold block">Inspect Custom Real Scientific FITS File (.fits, .fit, .fts)</span>
-              <span className="text-[11px] text-slate-500">Browser-native big-endian parser extracts binary header cards and WCS.</span>
+              <span className="text-[11px] text-astro-dim">Big-endian binary card parser extracts metadata and WCS coordinate cards.</span>
             </div>
           </div>
 
-          <label className="px-3 py-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs cursor-pointer transition-all shadow-md">
-            <span>{loading ? 'Parsing...' : 'Upload .fits File'}</span>
+          <label className="cursor-pointer px-3 py-1.5 rounded-xl bg-astro-850 hover:bg-astro-800 text-cyan-glow text-xs font-semibold border border-astro-700 transition-colors">
+            <span>Browse FITS File</span>
             <input
               type="file"
               accept=".fits,.fit,.fts"
@@ -110,38 +110,38 @@ export const FITSModal: React.FC<FITSModalProps> = ({
           </label>
         </div>
 
-        {/* Search Header Keyword */}
+        {/* Filter Input */}
         <div className="relative">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-cyan-glow absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchCard}
             onChange={(e) => setSearchCard(e.target.value)}
-            placeholder="Search FITS keywords (e.g. NAXIS, CRVAL, TELESCOP, CDELT)..."
-            className="w-full bg-slate-950 text-slate-100 text-xs rounded-xl pl-9 pr-3 py-2 border border-slate-800 focus:outline-none focus:border-cyan-500 font-mono"
+            placeholder="Search FITS keywords (NAXIS, CRVAL1, TELESCOP, EXPTIME)..."
+            className="w-full bg-astro-950 text-astro-text text-xs rounded-xl pl-9 pr-3 py-2 border border-astro-700 focus:border-cyan-glow font-mono"
           />
         </div>
 
-        {/* Header Cards Table */}
-        <div className="flex-1 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950/90 p-2 font-mono text-xs">
-          <table className="w-full text-left">
+        {/* FITS Cards Display Table */}
+        <div className="flex-1 overflow-y-auto border border-astro-700 rounded-xl bg-astro-950 p-2">
+          <table className="w-full text-left text-xs font-telemetry">
             <thead>
-              <tr className="border-b border-slate-800 text-[10px] text-slate-500 uppercase">
-                <th className="p-2 w-36">Keyword</th>
-                <th className="p-2">Value</th>
-                <th className="p-2 w-16 text-right">Action</th>
+              <tr className="border-b border-astro-700 text-astro-dim text-[10px]">
+                <th className="py-1.5 px-3">CARD KEY</th>
+                <th className="py-1.5 px-3">VALUE / PARAMETER</th>
+                <th className="py-1.5 px-3 text-right">ACTION</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/50">
-              {headerEntries.map(([key, val]) => (
-                <tr key={key} className="hover:bg-slate-800/40 transition-colors">
-                  <td className="p-2 font-bold text-cyan-400">{key}</td>
-                  <td className="p-2 text-slate-200 break-all">{String(val)}</td>
-                  <td className="p-2 text-right">
+            <tbody className="divide-y divide-astro-700/40 text-astro-text">
+              {headerEntries.map(([key, value]) => (
+                <tr key={key} className="hover:bg-astro-850/40 group">
+                  <td className="py-2 px-3 text-cyan-glow font-bold">{key}</td>
+                  <td className="py-2 px-3 text-astro-muted font-mono truncate max-w-md">{String(value)}</td>
+                  <td className="py-2 px-3 text-right">
                     <button
-                      onClick={() => copyToClipboard(`${key} = ${val}`, key)}
-                      className="p-1 rounded hover:bg-slate-800 text-slate-400 hover:text-slate-200"
-                      title="Copy Card"
+                      onClick={() => copyToClipboard(String(value), key)}
+                      className="p-1 rounded text-astro-dim hover:text-cyan-glow transition-colors"
+                      title="Copy Card Value"
                     >
                       {copiedKey === key ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                     </button>
@@ -151,14 +151,7 @@ export const FITSModal: React.FC<FITSModalProps> = ({
             </tbody>
           </table>
         </div>
-
-        {/* Modal Footer */}
-        <div className="flex items-center justify-between text-[11px] text-slate-500 font-mono pt-2 border-t border-slate-800">
-          <span>Total Cards: {Object.keys(activeHeader).length}</span>
-          <span>Flexible Image Transport System Standard No. NOST 100-2.0</span>
-        </div>
       </div>
     </div>
   );
 };
-

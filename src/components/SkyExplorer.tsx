@@ -13,7 +13,12 @@ import {
   FileCode, 
   Crosshair,
   Sparkles,
-  ExternalLink
+  ExternalLink,
+  ChevronDown,
+  ChevronRight,
+  Filter,
+  Activity,
+  Download
 } from 'lucide-react';
 import { SkyField } from '../data/sampleObservations';
 import { SPECTRAL_BANDS, REGIME_COLORS } from '../data/spectralBands';
@@ -31,6 +36,8 @@ interface SkyExplorerProps {
   onSelectField: (field: SkyField) => void;
   onOpenBlinkWithEpoch: (epochIndex: number) => void;
   onOpenFITS: () => void;
+  onSelectBandId?: (bandId: number) => void;
+  onSelectCandidateId?: (candidateId: string) => void;
 }
 
 export const SkyExplorer: React.FC<SkyExplorerProps> = ({
@@ -38,7 +45,9 @@ export const SkyExplorer: React.FC<SkyExplorerProps> = ({
   selectedField,
   onSelectField,
   onOpenBlinkWithEpoch,
-  onOpenFITS
+  onOpenFITS,
+  onSelectBandId,
+  onSelectCandidateId
 }) => {
   const [selectedEpochIdx, setSelectedEpochIdx] = useState(selectedField.epochs.length - 1);
   const [selectedBandId, setSelectedBandId] = useState(selectedField.epochs[0]?.filterId || 44);
@@ -53,15 +62,22 @@ export const SkyExplorer: React.FC<SkyExplorerProps> = ({
   const [cursorPos, setCursorPos] = useState<{ x: number; y: number; ra: number; dec: number; adu: number } | null>(null);
   const [showReticle, setShowReticle] = useState(true);
   const [showMetadata, setShowMetadata] = useState(true);
+  const [showBandsDrawer, setShowBandsDrawer] = useState(false);
 
   // Custom coordinate input states
   const [inputRA, setInputRA] = useState(selectedField.centerCoordinates.raString);
   const [inputDec, setInputDec] = useState(selectedField.centerCoordinates.decString);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
 
   const currentEpoch = selectedField.epochs[selectedEpochIdx] || selectedField.epochs[0];
   const currentBand = SPECTRAL_BANDS.find(b => b.id === selectedBandId) || SPECTRAL_BANDS[43];
+
+  // Notify parent of band selection
+  useEffect(() => {
+    if (onSelectBandId) onSelectBandId(selectedBandId);
+  }, [selectedBandId, onSelectBandId]);
 
   // Update canvas on parameter change
   useEffect(() => {
@@ -85,7 +101,6 @@ export const SkyExplorer: React.FC<SkyExplorerProps> = ({
     e.preventDefault();
     const parsed = sexagesimalToDeg(inputRA, inputDec);
     if (parsed) {
-      // Find matching preset or update coordinates
       const matched = fields.find(f => Math.abs(f.centerCoordinates.ra - parsed.ra) < 0.5 && Math.abs(f.centerCoordinates.dec - parsed.dec) < 0.5);
       if (matched) {
         onSelectField(matched);
@@ -99,18 +114,14 @@ export const SkyExplorer: React.FC<SkyExplorerProps> = ({
     const rawX = e.clientX - rect.left;
     const rawY = e.clientY - rect.top;
 
-    // Convert screen coordinates to canvas pixels considering zoom and pan
     const canvasX = Math.floor((rawX / rect.width) * 512);
     const canvasY = Math.floor((rawY / rect.height) * 512);
 
-    // Approximate WCS RA and Dec calculation
-    const pixelScale = currentEpoch.pixelScaleArcsec / 3600; // in degrees
+    const pixelScale = currentEpoch.pixelScaleArcsec / 3600;
     const deltaX = (canvasX - 256) * pixelScale;
     const deltaY = (256 - canvasY) * pixelScale;
     const curRA = selectedField.centerCoordinates.ra - deltaX / Math.cos((selectedField.centerCoordinates.dec * Math.PI) / 180);
     const curDec = selectedField.centerCoordinates.dec + deltaY;
-
-    // Sample approximate ADU flux
     const pseudoADU = Math.round(40 + Math.sin(canvasX * 0.1) * 20 + Math.cos(canvasY * 0.1) * 20);
 
     setCursorPos({
@@ -123,8 +134,8 @@ export const SkyExplorer: React.FC<SkyExplorerProps> = ({
 
     if (isPanning) {
       setPan({
-        x: pan.x + (e.clientX - startPan.x) * 0.5,
-        y: pan.y + (e.clientY - startPan.y) * 0.5
+        x: pan.x + (e.clientX - startPan.x) * 0.6,
+        y: pan.y + (e.clientY - startPan.y) * 0.6
       });
       setStartPan({ x: e.clientX, y: e.clientY });
     }
@@ -139,75 +150,87 @@ export const SkyExplorer: React.FC<SkyExplorerProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Top Controls: Region Selector, Coordinates, Spectral Band */}
+      {/* Top Controls: Target Selection, Coordinates & Observation Epochs */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        {/* Preset Sky Fields */}
-        <div className="lg:col-span-4 bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-          <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">
-            Astronomical Target / Field
-          </label>
+        {/* Preset Sky Field Selector */}
+        <div className="lg:col-span-4 bg-astro-900/90 p-3.5 rounded-2xl border border-astro-700 shadow-md">
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="text-[10px] font-mono font-semibold uppercase tracking-wider text-astro-dim">
+              Target Astronomical Field
+            </label>
+            <span className="text-[10px] font-mono text-cyan-glow">{selectedField.category}</span>
+          </div>
           <select
             value={selectedField.id}
             onChange={(e) => {
               const f = fields.find(item => item.id === e.target.value);
               if (f) onSelectField(f);
             }}
-            className="w-full bg-slate-800 text-slate-100 text-xs rounded-lg px-2.5 py-2 border border-slate-700 focus:outline-none focus:border-cyan-500"
+            className="w-full bg-astro-850 text-astro-text text-xs rounded-xl px-3 py-2 border border-astro-700 focus:outline-none focus:border-cyan-glow font-medium"
           >
             {fields.map(f => (
               <option key={f.id} value={f.id}>
-                {f.name} ({f.category})
+                {f.name} ({f.id})
               </option>
             ))}
           </select>
-          <p className="text-[11px] text-slate-400 mt-1.5 line-clamp-2">
+          <p className="text-[11px] text-astro-muted mt-2 line-clamp-2 leading-relaxed">
             {selectedField.description}
           </p>
         </div>
 
-        {/* Equatorial Coordinates J2000 */}
-        <div className="lg:col-span-4 bg-slate-900/80 p-3 rounded-xl border border-slate-800">
-          <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1.5">
-            Target Coordinates (J2000 RA / Dec)
-          </label>
+        {/* J2000 Coordinates Input Form */}
+        <div className="lg:col-span-4 bg-astro-900/90 p-3.5 rounded-2xl border border-astro-700 shadow-md">
+          <div className="flex items-center justify-between mb-1.5">
+            <label className="text-[10px] font-mono font-semibold uppercase tracking-wider text-astro-dim">
+              J2000 Pointing Coordinates
+            </label>
+            <span className="text-[10px] font-mono text-emerald-400">WCS RESOLVED</span>
+          </div>
           <form onSubmit={handleCoordinatesSubmit} className="grid grid-cols-2 gap-2">
             <div>
-              <span className="text-[10px] text-cyan-400 font-mono block">Right Ascension</span>
+              <span className="text-[10px] text-cyan-glow font-mono block">Right Ascension</span>
               <input
                 type="text"
                 value={inputRA}
                 onChange={(e) => setInputRA(e.target.value)}
                 placeholder="05h 12m 44.2s"
-                className="w-full bg-slate-800 text-slate-100 text-xs font-mono rounded px-2 py-1.5 border border-slate-700 focus:border-cyan-500"
+                className="w-full bg-astro-850 text-astro-text text-xs font-telemetry rounded-lg px-2.5 py-1.5 border border-astro-700 focus:border-cyan-glow"
               />
             </div>
             <div>
-              <span className="text-[10px] text-teal-400 font-mono block">Declination</span>
+              <span className="text-[10px] text-blue-accent font-mono block">Declination</span>
               <input
                 type="text"
                 value={inputDec}
                 onChange={(e) => setInputDec(e.target.value)}
                 placeholder="+16° 30' 12.0&quot;"
-                className="w-full bg-slate-800 text-slate-100 text-xs font-mono rounded px-2 py-1.5 border border-slate-700 focus:border-teal-500"
+                className="w-full bg-astro-850 text-astro-text text-xs font-telemetry rounded-lg px-2.5 py-1.5 border border-astro-700 focus:border-blue-accent"
               />
             </div>
           </form>
-          <div className="mt-1 flex justify-between items-center text-[10px] text-slate-400">
-            <span>Decimal: {selectedField.centerCoordinates.ra.toFixed(4)}°, {selectedField.centerCoordinates.dec.toFixed(4)}°</span>
-            <span className="text-cyan-400 cursor-pointer hover:underline" onClick={() => {
-              setInputRA(selectedField.centerCoordinates.raString);
-              setInputDec(selectedField.centerCoordinates.decString);
-            }}>Reset to field</span>
+          <div className="mt-2 flex justify-between items-center text-[10px] text-astro-dim font-telemetry">
+            <span>DECIMAL: {selectedField.centerCoordinates.ra.toFixed(4)}°, {selectedField.centerCoordinates.dec.toFixed(4)}°</span>
+            <button 
+              type="button" 
+              onClick={() => {
+                setInputRA(selectedField.centerCoordinates.raString);
+                setInputDec(selectedField.centerCoordinates.decString);
+              }}
+              className="text-cyan-glow hover:underline cursor-pointer"
+            >
+              Reset to Center
+            </button>
           </div>
         </div>
 
-        {/* Observation Epoch Selector */}
-        <div className="lg:col-span-4 bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+        {/* Observation Epochs & Rapid Blink Compare */}
+        <div className="lg:col-span-4 bg-astro-900/90 p-3.5 rounded-2xl border border-astro-700 shadow-md">
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+            <label className="text-[10px] font-mono font-semibold uppercase tracking-wider text-astro-dim">
               Observation Epoch ({selectedField.epochs.length} Available)
             </label>
-            <span className="text-[10px] font-mono text-cyan-400">
+            <span className="text-[10px] font-mono text-cyan-glow">
               {currentEpoch.epochDate}
             </span>
           </div>
@@ -216,324 +239,281 @@ export const SkyExplorer: React.FC<SkyExplorerProps> = ({
               <button
                 key={ep.id}
                 onClick={() => setSelectedEpochIdx(idx)}
-                className={`flex-1 py-1.5 px-2 rounded text-xs font-medium border transition-all ${
+                className={`flex-1 py-1.5 px-2 rounded-xl text-xs font-mono font-medium border transition-all ${
                   selectedEpochIdx === idx
-                    ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500 shadow-sm'
-                    : 'bg-slate-800 text-slate-400 border-slate-700 hover:bg-slate-700 hover:text-slate-200'
+                    ? 'bg-astro-850 text-cyan-glow border-cyan-glow/50 shadow-glow-cyan-sm'
+                    : 'bg-astro-850/60 text-astro-muted border-astro-700 hover:text-astro-text hover:bg-astro-850'
                 }`}
               >
-                Epoch {idx + 1}
+                T{idx + 1}
               </button>
             ))}
           </div>
-          <div className="flex items-center justify-between mt-2 pt-1.5 border-t border-slate-800 text-[11px] text-slate-400">
-            <span>{currentEpoch.telescope}</span>
+          <div className="flex items-center justify-between mt-2 pt-2 border-t border-astro-700/60 text-[11px] text-astro-muted">
+            <span className="truncate max-w-[150px] font-mono text-[10px]">{currentEpoch.telescope}</span>
             <button
               onClick={() => onOpenBlinkWithEpoch(selectedEpochIdx)}
-              className="text-cyan-400 hover:text-cyan-300 flex items-center gap-1"
+              className="text-cyan-glow hover:text-cyan-300 flex items-center gap-1 font-medium"
             >
-              <Eye className="w-3 h-3" /> Compare in Blink
+              <Eye className="w-3.5 h-3.5" /> <span>Compare in Blink</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Main Observatory Viewer */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left Column: Image Canvas & Visual Controls (8 cols) */}
-        <div className="lg:col-span-8 bg-slate-900/90 rounded-2xl border border-slate-800 p-4 space-y-3">
-          {/* Canvas Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800 text-xs">
-            {/* Zoom & Pan tools */}
-            <div className="flex items-center gap-1 bg-slate-800/80 p-1 rounded-lg border border-slate-700">
-              <button
-                onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}
-                className="p-1 rounded hover:bg-slate-700 text-slate-300"
-                title="Zoom Out"
-              >
-                <ZoomOut className="w-3.5 h-3.5" />
-              </button>
-              <span className="px-2 font-mono text-[11px] text-cyan-400">{(zoom * 100).toFixed(0)}%</span>
-              <button
-                onClick={() => setZoom(Math.min(4.0, zoom + 0.25))}
-                className="p-1 rounded hover:bg-slate-700 text-slate-300"
-                title="Zoom In"
-              >
-                <ZoomIn className="w-3.5 h-3.5" />
-              </button>
-              <div className="h-3 w-px bg-slate-700 mx-0.5" />
-              <button
-                onClick={resetView}
-                className="p-1 rounded hover:bg-slate-700 text-slate-300"
-                title="Reset View"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => setShowReticle(!showReticle)}
-                className={`p-1 rounded transition-colors ${showReticle ? 'bg-cyan-500/30 text-cyan-300' : 'text-slate-400 hover:bg-slate-700'}`}
-                title="Toggle Reticle & Grid"
-              >
-                <Crosshair className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            {/* Colormap & Stretch Controls */}
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-slate-400">Colormap:</span>
-                <select
-                  value={colormap}
-                  onChange={(e) => setColormap(e.target.value as ColormapName)}
-                  className="bg-slate-800 text-slate-200 text-xs rounded px-2 py-1 border border-slate-700 focus:border-cyan-500"
-                >
-                  <option value="inferno">Inferno (Infrared)</option>
-                  <option value="viridis">Viridis (Scientific)</option>
-                  <option value="plasma">Plasma (High Energy)</option>
-                  <option value="coolwarm">Cool-Warm (Divergent)</option>
-                  <option value="greyscale">Greyscale (Standard)</option>
-                  <option value="inverted">Inverted (Black Stars)</option>
-                </select>
-              </div>
-
-              <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-slate-400">Stretch:</span>
-                <select
-                  value={stretch}
-                  onChange={(e) => setStretch(e.target.value as any)}
-                  className="bg-slate-800 text-slate-200 text-xs rounded px-2 py-1 border border-slate-700 focus:border-cyan-500"
-                >
-                  <option value="asinh">Asinh (Deep Dynamic)</option>
-                  <option value="log">Logarithmic</option>
-                  <option value="sqrt">Square Root</option>
-                  <option value="linear">Linear</option>
-                </select>
-              </div>
-            </div>
-          </div>
-
-          {/* Canvas Display Viewport */}
-          <div 
-            className="relative w-full aspect-square max-h-[512px] bg-black rounded-xl overflow-hidden border border-slate-800 cursor-crosshair flex items-center justify-center select-none"
-            onMouseDown={(e) => {
-              if (e.button === 0) {
-                setIsPanning(true);
-                setStartPan({ x: e.clientX, y: e.clientY });
-              }
-            }}
-            onMouseUp={() => setIsPanning(false)}
-            onMouseLeave={() => {
-              setIsPanning(false);
-              setCursorPos(null);
-            }}
-          >
-            <div 
-              style={{
-                transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)`,
-                transition: isPanning ? 'none' : 'transform 0.1s ease-out'
-              }}
-              className="relative"
+      {/* Main Scientific Visualization Canvas & Imaging Toolkit */}
+      <div className="bg-astro-900/90 rounded-2xl border border-astro-700 shadow-xl p-4 space-y-3">
+        {/* Imaging Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-astro-700 text-xs">
+          {/* Zoom and Pan Controls */}
+          <div className="flex items-center gap-1 bg-astro-950 p-1 rounded-xl border border-astro-700">
+            <button
+              onClick={() => setZoom(Math.max(0.5, zoom - 0.25))}
+              className="p-1.5 rounded-lg text-astro-muted hover:text-cyan-glow hover:bg-astro-900 transition-colors"
+              title="Zoom Out"
             >
-              <canvas
-                ref={canvasRef}
-                width={512}
-                height={512}
-                onMouseMove={handleCanvasMouseMove}
-                className="w-full h-full block rounded"
-              />
-
-              {/* Reticle Overlay */}
-              {showReticle && (
-                <div className="absolute inset-0 pointer-events-none astro-grid border border-cyan-500/20">
-                  <div className="absolute top-1/2 left-0 right-0 h-px bg-cyan-500/25" />
-                  <div className="absolute top-0 bottom-0 left-1/2 w-px bg-cyan-500/25" />
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full border border-cyan-400/30" />
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border border-cyan-400/20" />
-                </div>
-              )}
-            </div>
-
-            {/* Live Cursor Readout HUD */}
-            {cursorPos && (
-              <div className="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-700/60 font-mono text-[11px] text-slate-300 flex items-center gap-3 pointer-events-none">
-                <div>
-                  <span className="text-slate-500">PIX: </span>
-                  <span className="text-cyan-400">{cursorPos.x}, {cursorPos.y}</span>
-                </div>
-                <div>
-                  <span className="text-slate-500">RA: </span>
-                  <span className="text-teal-400">{degToSexagesimalRA(cursorPos.ra)}</span>
-                </div>
-                <div>
-                  <span className="text-slate-500">Dec: </span>
-                  <span className="text-teal-400">{degToSexagesimalDec(cursorPos.dec)}</span>
-                </div>
-                <div>
-                  <span className="text-slate-500">ADU: </span>
-                  <span className="text-amber-400">{cursorPos.adu}</span>
-                </div>
-              </div>
-            )}
-
-            {/* Field Label Badge */}
-            <div className="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded border border-slate-700/60 text-xs font-mono text-cyan-300">
-              {currentEpoch.name} • {currentBand.name}
-            </div>
+              <ZoomOut className="w-3.5 h-3.5" />
+            </button>
+            <span className="font-mono text-[11px] px-2 text-astro-text font-semibold">
+              {(zoom * 100).toFixed(0)}%
+            </span>
+            <button
+              onClick={() => setZoom(Math.min(3.5, zoom + 0.25))}
+              className="p-1.5 rounded-lg text-astro-muted hover:text-cyan-glow hover:bg-astro-900 transition-colors"
+              title="Zoom In"
+            >
+              <ZoomIn className="w-3.5 h-3.5" />
+            </button>
+            <div className="h-3 w-px bg-astro-700 mx-0.5" />
+            <button
+              onClick={resetView}
+              className="p-1.5 rounded-lg text-astro-muted hover:text-cyan-glow hover:bg-astro-900 transition-colors"
+              title="Reset View"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
           </div>
 
-          {/* Quick Sliders: Contrast & Brightness */}
-          <div className="grid grid-cols-2 gap-4 text-xs pt-1">
-            <div className="flex items-center gap-2">
-              <span className="text-slate-400 w-16">Contrast:</span>
-              <input
-                type="range"
-                min="0.5"
-                max="2.5"
-                step="0.1"
-                value={contrast}
-                onChange={(e) => setContrast(parseFloat(e.target.value))}
-                className="flex-1 accent-cyan-500"
-              />
-              <span className="font-mono text-[11px] text-cyan-400 w-8">{contrast.toFixed(1)}x</span>
+          {/* Colormap & Scientific Stretch Selectors */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5 bg-astro-950 px-2 py-1 rounded-xl border border-astro-700">
+              <span className="text-[10px] font-mono text-astro-dim">LUT:</span>
+              <select
+                value={colormap}
+                onChange={(e) => setColormap(e.target.value as ColormapName)}
+                className="bg-transparent text-xs text-cyan-glow font-mono font-medium focus:outline-none"
+              >
+                <option value="inferno" className="bg-astro-900 text-astro-text">Inferno (Thermal)</option>
+                <option value="plasma" className="bg-astro-900 text-astro-text">Plasma (High-Z)</option>
+                <option value="magma" className="bg-astro-900 text-astro-text">Magma</option>
+                <option value="viridis" className="bg-astro-900 text-astro-text">Viridis</option>
+                <option value="grayscale" className="bg-astro-900 text-astro-text">Grayscale (Linear)</option>
+                <option value="coolwarm" className="bg-astro-900 text-astro-text">CoolWarm (Difference)</option>
+              </select>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-slate-400 w-16">Offset:</span>
-              <input
-                type="range"
-                min="-0.3"
-                max="0.3"
-                step="0.02"
-                value={brightness}
-                onChange={(e) => setBrightness(parseFloat(e.target.value))}
-                className="flex-1 accent-cyan-500"
-              />
-              <span className="font-mono text-[11px] text-cyan-400 w-8">{brightness > 0 ? `+${brightness.toFixed(2)}` : brightness.toFixed(2)}</span>
+
+            <div className="flex items-center gap-1.5 bg-astro-950 px-2 py-1 rounded-xl border border-astro-700">
+              <span className="text-[10px] font-mono text-astro-dim">STRETCH:</span>
+              <select
+                value={stretch}
+                onChange={(e) => setStretch(e.target.value as any)}
+                className="bg-transparent text-xs text-blue-accent font-mono font-medium focus:outline-none"
+              >
+                <option value="asinh" className="bg-astro-900 text-astro-text">Asinh (Lupton)</option>
+                <option value="log" className="bg-astro-900 text-astro-text">Logarithmic</option>
+                <option value="sqrt" className="bg-astro-900 text-astro-text">Square Root</option>
+                <option value="linear" className="bg-astro-900 text-astro-text">Linear ADU</option>
+              </select>
             </div>
+
+            {/* Reticle & Overlay Toggles */}
+            <button
+              onClick={() => setShowReticle(!showReticle)}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-medium transition-colors ${
+                showReticle ? 'bg-astro-850 text-cyan-glow border-cyan-glow/40' : 'bg-astro-950 text-astro-muted border-astro-700'
+              }`}
+            >
+              <Crosshair className="w-3.5 h-3.5" />
+              <span>WCS Reticle</span>
+            </button>
+
+            <button
+              onClick={() => setShowBandsDrawer(!showBandsDrawer)}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-xl border text-[11px] font-medium transition-colors ${
+                showBandsDrawer ? 'bg-astro-850 text-purple-400 border-purple-500/40' : 'bg-astro-950 text-astro-muted border-astro-700'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>102 NIR Channels</span>
+            </button>
           </div>
         </div>
 
-        {/* Right Column: 102 NIR Spectral Band Selector & Metadata (4 cols) */}
-        <div className="lg:col-span-4 space-y-4">
-          {/* Active Spectral Band Card */}
-          <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-4 space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-              <div className="flex items-center gap-2">
-                <Layers className="w-4 h-4 text-cyan-400" />
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Near-Infrared Spectral Band
-                </h3>
-              </div>
-              <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono border ${REGIME_COLORS[currentBand.regime]}`}>
-                {currentBand.regime}
+        {/* 102 Spectral Channels Drawer Selector (Expandable) */}
+        {showBandsDrawer && (
+          <div className="p-3 bg-astro-950 rounded-xl border border-astro-700 space-y-2 animate-in fade-in duration-150">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-mono text-cyan-glow font-semibold flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5" />
+                Select Observation Band (0.75 μm – 5.00 μm):
+              </span>
+              <span className="text-[10px] font-mono text-astro-muted">
+                Active: Band #{currentBand.id} — {currentBand.name} ({currentBand.centerWavelength} μm)
               </span>
             </div>
-
-            <div className="space-y-2">
-              <div className="flex items-baseline justify-between">
-                <span className="font-bold text-lg text-white font-mono">{currentBand.name}</span>
-                <span className="text-xs font-mono text-cyan-400 font-semibold">{currentBand.centerWavelength.toFixed(3)} μm</span>
-              </div>
-              <p className="text-xs text-slate-400 leading-relaxed">
-                {currentBand.description}
-              </p>
-              
-              <div className="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700/60 space-y-1.5 text-xs">
-                <div className="flex justify-between text-slate-300">
-                  <span className="text-slate-400">Bandwidth (FWHM):</span>
-                  <span className="font-mono">{currentBand.bandwidth} μm</span>
-                </div>
-                <div className="flex justify-between text-slate-300">
-                  <span className="text-slate-400">Wavelength Range:</span>
-                  <span className="font-mono">{currentBand.range}</span>
-                </div>
-                <div className="flex justify-between text-slate-300">
-                  <span className="text-slate-400">Flux Measurement:</span>
-                  <span className="font-mono text-amber-400">{currentBand.fluxUnit}</span>
-                </div>
-                <div className="pt-1 border-t border-slate-700/50">
-                  <span className="text-[11px] text-slate-400 block mb-1">Key Molecular Signatures:</span>
-                  <div className="flex flex-wrap gap-1">
-                    {currentBand.primaryFeatures.map((feat, i) => (
-                      <span key={i} className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-300 border border-cyan-800">
-                        {feat}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* 102 Spectral Band Quick Picker */}
-            <div>
-              <label className="text-[11px] font-semibold text-slate-400 block mb-1">
-                Select from 102 NIR Spectral Channels (0.75 - 5.00 μm):
-              </label>
-              <div className="max-h-36 overflow-y-auto rounded-lg border border-slate-800 bg-slate-950/60 p-1 space-y-0.5">
-                {SPECTRAL_BANDS.map(b => (
+            <div className="flex gap-1 overflow-x-auto py-1 scrollbar-none">
+              {SPECTRAL_BANDS.map((b) => {
+                const isSelected = b.id === selectedBandId;
+                return (
                   <button
                     key={b.id}
                     onClick={() => setSelectedBandId(b.id)}
-                    className={`w-full flex items-center justify-between px-2 py-1 rounded text-left text-[11px] font-mono transition-colors ${
-                      selectedBandId === b.id 
-                        ? 'bg-cyan-500/25 text-cyan-200 font-semibold' 
-                        : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                    className={`shrink-0 px-2 py-1 rounded text-[10px] font-mono border transition-all ${
+                      isSelected
+                        ? 'bg-cyan-950 text-cyan-glow border-cyan-glow shadow-glow-cyan-sm'
+                        : 'bg-astro-900 text-astro-muted border-astro-700 hover:text-astro-text'
                     }`}
                   >
-                    <span>{b.name}</span>
-                    <span>{b.centerWavelength.toFixed(2)} μm</span>
+                    #{b.id} ({b.centerWavelength}μ)
                   </button>
-                ))}
-              </div>
+                );
+              })}
             </div>
           </div>
+        )}
 
-          {/* Observation Metadata & FITS Inspector */}
-          <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-4 space-y-2.5">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-              <div className="flex items-center gap-2">
-                <Info className="w-4 h-4 text-teal-400" />
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Observation Metadata
-                </h3>
+        {/* Interactive Astronomical Image Canvas Container */}
+        <div 
+          ref={containerRef}
+          className="relative w-full h-[520px] bg-[#020408] rounded-xl overflow-hidden border border-astro-700 astro-grid flex items-center justify-center cursor-crosshair group select-none"
+          onMouseDown={(e) => {
+            setIsPanning(true);
+            setStartPan({ x: e.clientX, y: e.clientY });
+          }}
+          onMouseUp={() => setIsPanning(false)}
+          onMouseLeave={() => setIsPanning(false)}
+        >
+          {/* Main Astronomical Canvas with CSS Transform for Pan & Zoom */}
+          <div
+            style={{
+              transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+              transition: isPanning ? 'none' : 'transform 0.1s ease-out'
+            }}
+            className="origin-center"
+          >
+            <canvas
+              ref={canvasRef}
+              width={512}
+              height={512}
+              onMouseMove={handleCanvasMouseMove}
+              className="rounded shadow-2xl block"
+            />
+          </div>
+
+          {/* WCS Coordinate Reticle Overlay */}
+          {showReticle && (
+            <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+              <div className="relative w-24 h-24 border border-cyan-glow/30 rounded-full flex items-center justify-center animate-spin-slow">
+                <div className="absolute inset-0 border-t border-b border-cyan-glow/40" />
+                <div className="w-1.5 h-1.5 rounded-full bg-cyan-glow shadow-glow-cyan" />
               </div>
-              <button
-                onClick={onOpenFITS}
-                className="flex items-center gap-1 text-[11px] text-cyan-400 hover:underline"
+              {/* Compass Cardinal Points */}
+              <div className="absolute top-3 left-1/2 -translate-x-1/2 text-[10px] font-mono text-cyan-glow/70 font-bold">N</div>
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 text-[10px] font-mono text-cyan-glow/70 font-bold">S</div>
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-cyan-glow/70 font-bold">E</div>
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-cyan-glow/70 font-bold">W</div>
+            </div>
+          )}
+
+          {/* Known Candidate Reticle Markers */}
+          {selectedField.candidates.map((c) => {
+            const screenX = c.pixelPosition.x;
+            const screenY = c.pixelPosition.y;
+            return (
+              <div
+                key={c.id}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (onSelectCandidateId) onSelectCandidateId(c.id);
+                }}
+                style={{
+                  left: `${(screenX / 512) * 100}%`,
+                  top: `${(screenY / 512) * 100}%`
+                }}
+                className="absolute -translate-x-1/2 -translate-y-1/2 cursor-pointer pointer-events-auto group/marker"
               >
-                <FileCode className="w-3 h-3" /> FITS Header
-              </button>
-            </div>
+                <div className="relative flex items-center justify-center">
+                  <div className="w-6 h-6 border-2 border-dashed border-amber-400 rounded-full animate-spin-slow" />
+                  <div className="absolute w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping" />
+                  <div className="absolute left-7 bg-astro-950/90 text-[10px] font-mono px-2 py-0.5 rounded border border-astro-700 text-amber-300 whitespace-nowrap shadow-lg group-hover/marker:scale-105 transition-transform">
+                    {c.id} ({c.displacementArcsec.toFixed(2)}&quot;)
+                  </div>
+                </div>
+              </div>
+            );
+          })}
 
-            <div className="space-y-1.5 text-xs text-slate-300">
-              <div className="flex justify-between">
-                <span className="text-slate-500">Telescope:</span>
-                <span className="font-medium">{currentEpoch.telescope}</span>
+          {/* Cursor Telemetry HUD Overlay (Bottom Left) */}
+          {cursorPos && (
+            <div className="absolute bottom-3 left-3 bg-astro-950/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-astro-700 font-telemetry text-[11px] text-astro-text shadow-xl flex items-center gap-3">
+              <div className="flex items-center gap-1.5 text-cyan-glow">
+                <span className="text-astro-dim">RA:</span>
+                <span>{degToSexagesimalRA(cursorPos.ra)}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Instrument:</span>
-                <span className="font-medium">{currentEpoch.instrument}</span>
+              <div className="h-3 w-px bg-astro-700" />
+              <div className="flex items-center gap-1.5 text-blue-accent">
+                <span className="text-astro-dim">DEC:</span>
+                <span>{degToSexagesimalDec(cursorPos.dec)}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Exposure Time:</span>
-                <span className="font-mono">{currentEpoch.exposureSeconds}s</span>
+              <div className="h-3 w-px bg-astro-700" />
+              <div className="flex items-center gap-1 text-emerald-400">
+                <span className="text-astro-dim">FLUX:</span>
+                <span>{cursorPos.adu} ADU</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Field of View:</span>
-                <span className="font-mono">{currentEpoch.fovArcmin}' × {currentEpoch.fovArcmin}'</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Pixel Scale:</span>
-                <span className="font-mono">{currentEpoch.pixelScaleArcsec}" / pixel</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Data Archive:</span>
-                <span className="text-emerald-400 font-medium">{currentEpoch.archiveSource}</span>
-              </div>
+              <div className="h-3 w-px bg-astro-700" />
+              <span className="text-astro-dim">({cursorPos.x}, {cursorPos.y}) px</span>
             </div>
+          )}
+
+          {/* Optical Properties HUD Overlay (Top Right) */}
+          <div className="absolute top-3 right-3 bg-astro-950/85 backdrop-blur-md px-3 py-1.5 rounded-xl border border-astro-700 font-telemetry text-[10px] text-astro-muted shadow-lg space-y-0.5 pointer-events-none">
+            <div>FOV: <span className="text-astro-text font-bold">{currentEpoch.fovArcmin}&apos;</span></div>
+            <div>RES: <span className="text-astro-text">{currentEpoch.imageResolution.join(' × ')} px</span></div>
+            <div>FILTER: <span className="text-cyan-glow">{currentBand.name}</span></div>
+          </div>
+        </div>
+
+        {/* Sliders for Dynamic Contrast and Brightness */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-astro-700/60 text-xs">
+          <div className="flex items-center gap-3">
+            <span className="text-astro-muted font-medium w-20">Contrast:</span>
+            <input
+              type="range"
+              min="0.5"
+              max="2.5"
+              step="0.05"
+              value={contrast}
+              onChange={(e) => setContrast(parseFloat(e.target.value))}
+              className="flex-1 accent-cyan-glow"
+            />
+            <span className="font-telemetry text-cyan-glow w-10 text-right">{contrast.toFixed(2)}x</span>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span className="text-astro-muted font-medium w-20">Brightness:</span>
+            <input
+              type="range"
+              min="-0.5"
+              max="0.5"
+              step="0.02"
+              value={brightness}
+              onChange={(e) => setBrightness(parseFloat(e.target.value))}
+              className="flex-1 accent-cyan-glow"
+            />
+            <span className="font-telemetry text-cyan-glow w-10 text-right">{brightness > 0 ? `+${brightness.toFixed(2)}` : brightness.toFixed(2)}</span>
           </div>
         </div>
       </div>
     </div>
   );
 };
-

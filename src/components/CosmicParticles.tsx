@@ -4,21 +4,20 @@ interface CosmicParticlesProps {
   nightVision?: boolean;
 }
 
-interface Particle {
+interface Star {
   x: number;
   y: number;
+  z: number;
   radius: number;
-  baseRadius: number;
   vx: number;
   vy: number;
-  alpha: number;
   baseAlpha: number;
   twinkleSpeed: number;
   twinklePhase: number;
-  colorType: 'cyan' | 'teal' | 'violet' | 'white' | 'red';
+  spectralType: 'O' | 'B' | 'A' | 'F' | 'G' | 'K' | 'M' | 'red';
 }
 
-interface ShootingStar {
+interface Transient {
   x: number;
   y: number;
   len: number;
@@ -47,10 +46,8 @@ export const CosmicParticles: React.FC<CosmicParticlesProps> = ({ nightVision = 
       if (!canvas) return;
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
-      initParticles();
+      initStars();
     };
-
-    window.addEventListener('resize', handleResize);
 
     const handleMouseMove = (e: MouseEvent) => {
       mouseRef.current = { x: e.clientX, y: e.clientY, active: true };
@@ -60,39 +57,49 @@ export const CosmicParticles: React.FC<CosmicParticlesProps> = ({ nightVision = 
       mouseRef.current.active = false;
     };
 
+    window.addEventListener('resize', handleResize);
     window.addEventListener('mousemove', handleMouseMove);
     document.addEventListener('mouseleave', handleMouseLeave);
 
-    // Create particles based on screen size
-    const particleCount = Math.min(140, Math.floor((width * height) / 9000));
-    let particles: Particle[] = [];
+    const spectralColors: Record<Star['spectralType'], string> = {
+      O: 'rgba(85, 221, 245,',
+      B: 'rgba(94, 158, 255,',
+      A: 'rgba(237, 244, 255,',
+      F: 'rgba(255, 255, 240,',
+      G: 'rgba(255, 230, 160,',
+      K: 'rgba(255, 180, 100,',
+      M: 'rgba(255, 120, 100,',
+      red: 'rgba(239, 68, 68,'
+    };
 
-    const initParticles = () => {
-      particles = [];
-      const types: Particle['colorType'][] = ['cyan', 'teal', 'violet', 'white'];
-      for (let i = 0; i < particleCount; i++) {
-        const baseRadius = Math.random() * 1.8 + 0.6;
-        const baseAlpha = Math.random() * 0.6 + 0.2;
-        particles.push({
+    const count = Math.min(220, Math.floor((width * height) / 6500));
+    let stars: Star[] = [];
+
+    const initStars = () => {
+      stars = [];
+      const types: Star['spectralType'][] = ['O', 'B', 'A', 'A', 'F', 'G', 'K', 'M'];
+      for (let i = 0; i < count; i++) {
+        const z = Math.random() * 1.8 + 0.4;
+        const radius = Math.random() < 0.8 ? Math.random() * 1.3 + 0.5 : Math.random() * 2.1 + 1.2;
+        const baseAlpha = Math.random() * 0.55 + 0.25;
+        stars.push({
           x: Math.random() * width,
           y: Math.random() * height,
-          radius: baseRadius,
-          baseRadius,
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: (Math.random() - 0.5) * 0.35,
-          alpha: baseAlpha,
+          z,
+          radius,
+          vx: (Math.random() - 0.5) * 0.28 * z,
+          vy: (Math.random() - 0.5) * 0.22 * z,
           baseAlpha,
-          twinkleSpeed: 0.015 + Math.random() * 0.03,
+          twinkleSpeed: 0.012 + Math.random() * 0.025,
           twinklePhase: Math.random() * Math.PI * 2,
-          colorType: nightVision ? 'red' : types[Math.floor(Math.random() * types.length)]
+          spectralType: nightVision ? 'red' : types[Math.floor(Math.random() * types.length)]
         });
       }
     };
 
-    initParticles();
+    initStars();
 
-    // Occasional shooting stars
-    let shootingStar: ShootingStar = {
+    let transient: Transient = {
       x: 0,
       y: 0,
       len: 0,
@@ -102,144 +109,92 @@ export const CosmicParticles: React.FC<CosmicParticlesProps> = ({ nightVision = 
       active: false
     };
 
-    const triggerShootingStar = () => {
-      if (!shootingStar.active && Math.random() < 0.007) {
-        shootingStar = {
-          x: Math.random() * width * 0.8 + width * 0.1,
-          y: Math.random() * height * 0.4,
-          len: 80 + Math.random() * 120,
-          speed: 12 + Math.random() * 14,
-          angle: (Math.PI / 4) + (Math.random() - 0.5) * 0.25,
-          opacity: 1,
-          active: true
-        };
-      }
+    const triggerTransient = () => {
+      if (transient.active) return;
+      transient = {
+        x: Math.random() * width * 0.8,
+        y: Math.random() * height * 0.4,
+        len: Math.random() * 85 + 55,
+        speed: Math.random() * 9 + 7,
+        angle: Math.PI / 4 + (Math.random() - 0.5) * 0.2,
+        opacity: 0.95,
+        active: true
+      };
     };
 
-    let time = 0;
+    const transientTimer = setInterval(() => {
+      if (Math.random() < 0.35) triggerTransient();
+    }, 5500);
 
     const render = () => {
-      time += 0.015;
       ctx.clearRect(0, 0, width, height);
 
-      // Render cosmic particles
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
+      const mx = mouseRef.current.x;
+      const my = mouseRef.current.y;
+      const mActive = mouseRef.current.active;
 
-        // Natural drifting motion with gentle sine modulation
-        p.x += p.vx + Math.sin(time + p.twinklePhase) * 0.1;
-        p.y += p.vy + Math.cos(time + p.twinklePhase) * 0.1;
+      for (let i = 0; i < stars.length; i++) {
+        const s = stars[i];
+        s.twinklePhase += s.twinkleSpeed;
+        const currentAlpha = Math.max(0.12, Math.min(0.95, s.baseAlpha + Math.sin(s.twinklePhase) * 0.25));
 
-        // Interactive mouse gravity / avoidance
-        if (mouseRef.current.active) {
-          const dx = mouseRef.current.x - p.x;
-          const dy = mouseRef.current.y - p.y;
+        s.x += s.vx;
+        s.y += s.vy;
+
+        // Interactive cursor drift / gentle repulsion
+        if (mActive) {
+          const dx = s.x - mx;
+          const dy = s.y - my;
           const dist = Math.hypot(dx, dy);
-          const maxDist = 140;
-
-          if (dist < maxDist && dist > 0) {
-            const force = (1 - dist / maxDist) * 0.8;
-            p.x -= (dx / dist) * force;
-            p.y -= (dy / dist) * force;
+          if (dist < 130 && dist > 1) {
+            const force = ((130 - dist) / 130) * 0.65;
+            s.x += (dx / dist) * force;
+            s.y += (dy / dist) * force;
           }
         }
 
-        // Screen wrap-around
-        if (p.x < -10) p.x = width + 10;
-        if (p.x > width + 10) p.x = -10;
-        if (p.y < -10) p.y = height + 10;
-        if (p.y > height + 10) p.y = -10;
+        if (s.x < -5) s.x = width + 5;
+        if (s.x > width + 5) s.x = -5;
+        if (s.y < -5) s.y = height + 5;
+        if (s.y > height + 5) s.y = -5;
 
-        // Twinkle effect
-        p.twinklePhase += p.twinkleSpeed;
-        const twinkle = Math.sin(p.twinklePhase);
-        p.alpha = Math.max(0.08, Math.min(0.95, p.baseAlpha + twinkle * 0.25));
-
-        // Color palette based on theme & particle type
-        let fillStyle = '';
-        if (nightVision) {
-          fillStyle = `rgba(239, 68, 68, ${p.alpha})`;
-        } else {
-          switch (p.colorType) {
-            case 'cyan':
-              fillStyle = `rgba(0, 242, 254, ${p.alpha})`;
-              break;
-            case 'teal':
-              fillStyle = `rgba(79, 172, 254, ${p.alpha})`;
-              break;
-            case 'violet':
-              fillStyle = `rgba(168, 85, 247, ${p.alpha * 0.8})`;
-              break;
-            case 'white':
-            default:
-              fillStyle = `rgba(255, 255, 255, ${p.alpha * 0.9})`;
-              break;
-          }
-        }
+        const colorPrefix = spectralColors[s.spectralType] || 'rgba(237, 244, 255,';
 
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fillStyle = fillStyle;
+        ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `${colorPrefix} ${currentAlpha})`;
         ctx.fill();
 
-        // Subtle soft glow for slightly larger particles
-        if (p.radius > 1.4) {
+        if (s.radius > 1.3) {
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius * 2.5, 0, Math.PI * 2);
-          ctx.fillStyle = nightVision 
-            ? `rgba(239, 68, 68, ${p.alpha * 0.15})`
-            : `rgba(0, 242, 254, ${p.alpha * 0.15})`;
+          ctx.arc(s.x, s.y, s.radius * 2.8, 0, Math.PI * 2);
+          ctx.fillStyle = `${colorPrefix} ${currentAlpha * 0.2})`;
           ctx.fill();
-        }
-
-        // Connect nearby particles with subtle constellation lines
-        for (let j = i + 1; j < particles.length; j++) {
-          const p2 = particles[j];
-          const dist = Math.hypot(p.x - p2.x, p.y - p2.y);
-          if (dist < 85) {
-            const lineAlpha = (1 - dist / 85) * 0.12 * Math.min(p.alpha, p2.alpha);
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(p2.x, p2.y);
-            ctx.strokeStyle = nightVision
-              ? `rgba(239, 68, 68, ${lineAlpha})`
-              : `rgba(56, 189, 248, ${lineAlpha})`;
-            ctx.lineWidth = 0.6;
-            ctx.stroke();
-          }
         }
       }
 
-      // Handle occasional shooting star
-      triggerShootingStar();
-      if (shootingStar.active) {
-        shootingStar.x += Math.cos(shootingStar.angle) * shootingStar.speed;
-        shootingStar.y += Math.sin(shootingStar.angle) * shootingStar.speed;
-        shootingStar.opacity -= 0.02;
+      if (transient.active) {
+        const endX = transient.x - Math.cos(transient.angle) * transient.len;
+        const endY = transient.y - Math.sin(transient.angle) * transient.len;
 
-        if (shootingStar.opacity <= 0 || shootingStar.x > width || shootingStar.y > height) {
-          shootingStar.active = false;
-        } else {
-          const tailX = shootingStar.x - Math.cos(shootingStar.angle) * shootingStar.len;
-          const tailY = shootingStar.y - Math.sin(shootingStar.angle) * shootingStar.len;
+        const gradient = ctx.createLinearGradient(transient.x, transient.y, endX, endY);
+        gradient.addColorStop(0, nightVision ? `rgba(239, 68, 68, ${transient.opacity})` : `rgba(85, 221, 245, ${transient.opacity})`);
+        gradient.addColorStop(0.35, nightVision ? `rgba(239, 68, 68, ${transient.opacity * 0.5})` : `rgba(57, 136, 255, ${transient.opacity * 0.5})`);
+        gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
 
-          const gradient = ctx.createLinearGradient(shootingStar.x, shootingStar.y, tailX, tailY);
-          if (nightVision) {
-            gradient.addColorStop(0, `rgba(255, 200, 200, ${shootingStar.opacity})`);
-            gradient.addColorStop(0.3, `rgba(239, 68, 68, ${shootingStar.opacity * 0.7})`);
-            gradient.addColorStop(1, 'rgba(239, 68, 68, 0)');
-          } else {
-            gradient.addColorStop(0, `rgba(255, 255, 255, ${shootingStar.opacity})`);
-            gradient.addColorStop(0.3, `rgba(0, 242, 254, ${shootingStar.opacity * 0.8})`);
-            gradient.addColorStop(1, 'rgba(121, 40, 202, 0)');
-          }
+        ctx.strokeStyle = gradient;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(transient.x, transient.y);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
 
-          ctx.beginPath();
-          ctx.moveTo(shootingStar.x, shootingStar.y);
-          ctx.lineTo(tailX, tailY);
-          ctx.strokeStyle = gradient;
-          ctx.lineWidth = 1.6;
-          ctx.stroke();
+        transient.x += Math.cos(transient.angle) * transient.speed;
+        transient.y += Math.sin(transient.angle) * transient.speed;
+        transient.opacity -= 0.012;
+
+        if (transient.opacity <= 0 || transient.x > width + 100 || transient.y > height + 100) {
+          transient.active = false;
         }
       }
 
@@ -249,19 +204,19 @@ export const CosmicParticles: React.FC<CosmicParticlesProps> = ({ nightVision = 
     render();
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
+      clearInterval(transientTimer);
+      cancelAnimationFrame(animationFrameId);
     };
   }, [nightVision]);
 
   return (
     <canvas
       ref={canvasRef}
-      className="fixed inset-0 pointer-events-none z-0 transition-opacity duration-500"
-      style={{ opacity: 0.85 }}
+      className="fixed inset-0 pointer-events-none z-0"
+      style={{ opacity: nightVision ? 0.7 : 0.92 }}
     />
   );
 };
-

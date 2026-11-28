@@ -13,7 +13,9 @@ import {
   AlertCircle,
   Clock,
   Compass,
-  ArrowRight
+  ArrowRight,
+  SplitSquareVertical,
+  Activity
 } from 'lucide-react';
 import { SkyField } from '../data/sampleObservations';
 import { 
@@ -76,7 +78,7 @@ export const CosmicBlink: React.FC<CosmicBlinkProps> = ({
 
   // Render side-by-side canvases
   useEffect(() => {
-    if (blinkMode === 'side-by-side') {
+    if (blinkMode === 'side-by-side' || blinkMode === 'opacity-overlay') {
       if (canvasRefLeft.current) {
         generateAstronomicalImage(selectedField.id, 0, canvasRefLeft.current, { colormap, stretch: 'asinh' });
       }
@@ -100,32 +102,32 @@ export const CosmicBlink: React.FC<CosmicBlinkProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Banner: Mode Selector & Field Selector */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 p-3.5 rounded-2xl border border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-astro-900/90 p-3.5 rounded-2xl border border-astro-700 shadow-md">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
+          <div className="p-2.5 rounded-xl bg-cyan-950 border border-cyan-800 text-cyan-glow">
             <Eye className="w-5 h-5 animate-pulse" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
+            <h2 className="text-sm font-bold text-astro-text flex items-center gap-2">
               <span>Cosmic Blink Comparator</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800">
-                SIGNATURE ENGINE
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-astro-950 text-cyan-glow border border-astro-700">
+                TEMPORAL ASTROMETRY
               </span>
             </h2>
-            <p className="text-xs text-slate-400">
-              Alternating multi-epoch temporal comparison to spot subtle celestial motion and brightness transients.
+            <p className="text-xs text-astro-muted">
+              Rapid alternating multi-epoch comparison to spot subtle celestial motion and brightness transients.
             </p>
           </div>
         </div>
 
         {/* Mode Selector Tabs */}
-        <div className="flex items-center bg-slate-950/70 p-1 rounded-xl border border-slate-800">
+        <div className="flex items-center bg-astro-950 p-1 rounded-xl border border-astro-700">
           <button
             onClick={() => { setBlinkMode('auto-blink'); setIsPlaying(true); }}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               blinkMode === 'auto-blink'
-                ? 'bg-cyan-500 text-slate-950 font-semibold shadow-md'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-cyan-glow text-astro-950 font-semibold shadow-glow-cyan-sm'
+                : 'text-astro-muted hover:text-astro-text'
             }`}
           >
             Auto-Blink
@@ -134,8 +136,8 @@ export const CosmicBlink: React.FC<CosmicBlinkProps> = ({
             onClick={() => { setBlinkMode('side-by-side'); setIsPlaying(false); }}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               blinkMode === 'side-by-side'
-                ? 'bg-cyan-500 text-slate-950 font-semibold shadow-md'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-cyan-glow text-astro-950 font-semibold shadow-glow-cyan-sm'
+                : 'text-astro-muted hover:text-astro-text'
             }`}
           >
             Side-by-Side
@@ -144,18 +146,18 @@ export const CosmicBlink: React.FC<CosmicBlinkProps> = ({
             onClick={() => { setBlinkMode('opacity-overlay'); setIsPlaying(false); }}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               blinkMode === 'opacity-overlay'
-                ? 'bg-cyan-500 text-slate-950 font-semibold shadow-md'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-cyan-glow text-astro-950 font-semibold shadow-glow-cyan-sm'
+                : 'text-astro-muted hover:text-astro-text'
             }`}
           >
-            Opacity / Wipe
+            Curtain / Wipe
           </button>
           <button
             onClick={() => { setBlinkMode('difference-image'); setIsPlaying(false); }}
             className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
               blinkMode === 'difference-image'
-                ? 'bg-cyan-500 text-slate-950 font-semibold shadow-md'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-cyan-glow text-astro-950 font-semibold shadow-glow-cyan-sm'
+                : 'text-astro-muted hover:text-astro-text'
             }`}
           >
             Difference Image (ΔI)
@@ -165,18 +167,18 @@ export const CosmicBlink: React.FC<CosmicBlinkProps> = ({
 
       {/* Main Blink Workspace */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left 8 Cols: Viewer Stage */}
-        <div className="lg:col-span-8 bg-slate-900/90 rounded-2xl border border-slate-800 p-4 space-y-3">
+        {/* Left Column: Visual Stage (8 cols) */}
+        <div className="lg:col-span-8 bg-astro-900/90 rounded-2xl border border-astro-700 p-4 space-y-3 shadow-xl">
           {/* Blink Transport Toolbar (for Auto-Blink) */}
           {blinkMode === 'auto-blink' && (
-            <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-astro-950 p-2.5 rounded-xl border border-astro-700 text-xs">
               <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => setIsPlaying(!isPlaying)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-medium transition-all ${
                     isPlaying 
-                      ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30' 
-                      : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
+                      ? 'bg-amber-950 text-amber-300 border border-amber-800' 
+                      : 'bg-emerald-950 text-emerald-300 border border-emerald-800'
                   }`}
                 >
                   {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
@@ -188,7 +190,7 @@ export const CosmicBlink: React.FC<CosmicBlinkProps> = ({
                     setIsPlaying(false);
                     setCurrentEpochIdx((prev) => (prev - 1 + totalEpochs) % totalEpochs);
                   }}
-                  className="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700"
+                  className="p-1.5 rounded-lg bg-astro-850 text-astro-muted hover:text-astro-text border border-astro-700"
                   title="Previous Epoch"
                 >
                   <SkipBack className="w-3.5 h-3.5" />
@@ -199,7 +201,7 @@ export const CosmicBlink: React.FC<CosmicBlinkProps> = ({
                     setIsPlaying(false);
                     setCurrentEpochIdx((prev) => (prev + 1) % totalEpochs);
                   }}
-                  className="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:bg-slate-700"
+                  className="p-1.5 rounded-lg bg-astro-850 text-astro-muted hover:text-astro-text border border-astro-700"
                   title="Next Epoch"
                 >
                   <SkipForward className="w-3.5 h-3.5" />
@@ -208,8 +210,8 @@ export const CosmicBlink: React.FC<CosmicBlinkProps> = ({
 
               {/* Blink Speed Control */}
               <div className="flex items-center gap-2">
-                <Clock className="w-3.5 h-3.5 text-cyan-400" />
-                <span className="text-slate-400">Rate:</span>
+                <Clock className="w-3.5 h-3.5 text-cyan-glow" />
+                <span className="text-astro-muted">Blink Period:</span>
                 <input
                   type="range"
                   min="100"
@@ -217,281 +219,205 @@ export const CosmicBlink: React.FC<CosmicBlinkProps> = ({
                   step="50"
                   value={blinkSpeedMs}
                   onChange={(e) => setBlinkSpeedMs(Number(e.target.value))}
-                  className="w-28 accent-cyan-500"
+                  className="w-28 accent-cyan-glow"
                 />
-                <span className="font-mono text-cyan-300 w-12 text-right">{blinkSpeedMs}ms</span>
+                <span className="font-telemetry text-cyan-glow w-12 text-right">{blinkSpeedMs}ms</span>
               </div>
 
               {/* Candidate Reticle Toggle */}
-              <label className="flex items-center gap-2 cursor-pointer text-slate-300">
+              <label className="flex items-center gap-2 cursor-pointer text-astro-text">
                 <input
                   type="checkbox"
                   checked={highlightCandidates}
                   onChange={(e) => setHighlightCandidates(e.target.checked)}
-                  className="rounded accent-cyan-500"
+                  className="rounded accent-cyan-glow"
                 />
                 <span className="text-[11px]">Highlight Candidates</span>
               </label>
             </div>
           )}
 
-          {/* Opacity & Wipe Toolbar (for Opacity Mode) */}
+          {/* Curtain / Wipe Toolbar */}
           {blinkMode === 'opacity-overlay' && (
-            <div className="bg-slate-950/60 p-2.5 rounded-xl border border-slate-800/80 space-y-2 text-xs">
+            <div className="bg-astro-950 p-2.5 rounded-xl border border-astro-700 space-y-2 text-xs">
               <div className="flex items-center gap-4">
-                <span className="text-slate-400 w-24">Epoch 1 / 2 Wipe:</span>
+                <span className="text-astro-muted w-28">Epoch 1 / 2 Wipe:</span>
                 <input
                   type="range"
                   min="0"
                   max="100"
                   value={wipePosition}
                   onChange={(e) => setWipePosition(Number(e.target.value))}
-                  className="flex-1 accent-cyan-500"
+                  className="flex-1 accent-cyan-glow"
                 />
-                <span className="font-mono text-cyan-300 w-12 text-right">{wipePosition}%</span>
-              </div>
-              <div className="flex items-center gap-4">
-                <span className="text-slate-400 w-24">Alpha Blend:</span>
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.05"
-                  value={overlayOpacity}
-                  onChange={(e) => setOverlayOpacity(Number(e.target.value))}
-                  className="flex-1 accent-cyan-500"
-                />
-                <span className="font-mono text-cyan-300 w-12 text-right">{(overlayOpacity * 100).toFixed(0)}%</span>
+                <span className="font-telemetry text-cyan-glow w-12 text-right">{wipePosition}%</span>
               </div>
             </div>
           )}
 
-          {/* Interactive Screen Viewport */}
-          <div className="relative w-full aspect-square max-h-[512px] bg-black rounded-xl overflow-hidden border border-slate-800 flex items-center justify-center">
-            {/* 1. AUTO-BLINK VIEW */}
+          {/* Visual Canvas Display Area */}
+          <div className="relative w-full h-[500px] bg-[#020408] rounded-xl overflow-hidden border border-astro-700 flex items-center justify-center">
+            {/* Auto-Blink Canvas */}
             {blinkMode === 'auto-blink' && (
-              <div className="relative w-full h-full">
+              <div className="relative w-full h-full flex items-center justify-center">
                 <canvas
                   ref={canvasRefBlink}
                   width={512}
                   height={512}
-                  className="w-full h-full block"
+                  className="rounded shadow-2xl block max-w-full max-h-full object-contain"
                 />
 
-                {/* Candidate Bounding Reticles */}
-                {highlightCandidates && selectedField.candidates.map((cand) => (
+                {/* Candidate Markers */}
+                {highlightCandidates && selectedField.candidates.map((c) => (
                   <div
-                    key={cand.id}
+                    key={c.id}
                     style={{
-                      left: `${(cand.pixelPosition.x / 512) * 100}%`,
-                      top: `${(cand.pixelPosition.y / 512) * 100}%`
+                      left: `${(c.pixelPosition.x / 512) * 100}%`,
+                      top: `${(c.pixelPosition.y / 512) * 100}%`
                     }}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none group"
+                    className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none"
                   >
-                    <div className={`w-8 h-8 rounded-full border-2 animate-ping opacity-75 ${
-                      cand.type === 'Possible Moving Object' ? 'border-cyan-400' :
-                      cand.type === 'Possible Variable Source' ? 'border-amber-400' : 'border-rose-400'
-                    }`} />
-                    <div className={`w-8 h-8 rounded-full border-2 absolute top-0 left-0 ${
-                      cand.type === 'Possible Moving Object' ? 'border-cyan-400' :
-                      cand.type === 'Possible Variable Source' ? 'border-amber-400' : 'border-rose-400'
-                    }`} />
-                    <div className="absolute top-9 left-1/2 -translate-x-1/2 bg-slate-950/90 text-cyan-300 text-[10px] font-mono px-2 py-0.5 rounded whitespace-nowrap border border-slate-700">
-                      {cand.name.split(' ')[0]} ({cand.type === 'Possible Moving Object' ? 'Moving' : 'Variable'})
+                    <div className="w-8 h-8 border-2 border-dashed border-cyan-glow rounded-full animate-spin-slow" />
+                    <div className="absolute left-9 bg-astro-950/90 text-[10px] font-mono px-2 py-0.5 rounded border border-astro-700 text-cyan-glow whitespace-nowrap shadow-md">
+                      {c.id}
                     </div>
                   </div>
                 ))}
 
-                {/* Epoch HUD Badge */}
-                <div className="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-mono">
-                  <div className="text-cyan-300 font-bold">
-                    DISPLAYING: {activeEpoch.name}
-                  </div>
-                  <div className="text-slate-400 text-[11px]">
-                    Date: {activeEpoch.epochDate} (JD {activeEpoch.epochJD})
-                  </div>
-                </div>
-
-                <div className="absolute top-3 right-3 flex items-center gap-2 bg-slate-950/80 px-2.5 py-1 rounded text-[11px] font-mono text-emerald-400 border border-slate-800">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>BLINK CADENCE: {(1000 / blinkSpeedMs).toFixed(1)} Hz</span>
+                {/* Epoch Indicator HUD */}
+                <div className="absolute top-3 left-3 bg-astro-950/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-astro-700 font-telemetry text-xs shadow-lg flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-cyan-glow animate-ping" />
+                  <span className="text-cyan-glow font-bold">EPOCH {currentEpochIdx + 1} OF {totalEpochs}</span>
+                  <span className="text-astro-dim">|</span>
+                  <span className="text-astro-text">{activeEpoch.epochDate}</span>
                 </div>
               </div>
             )}
 
-            {/* 2. SIDE-BY-SIDE VIEW */}
+            {/* Side-by-Side Dual Synchronized View */}
             {blinkMode === 'side-by-side' && (
-              <div className="w-full h-full grid grid-cols-2 gap-1 bg-slate-950">
-                <div className="relative h-full border-r border-slate-800">
-                  <canvas ref={canvasRefLeft} width={512} height={512} className="w-full h-full object-cover" />
-                  <div className="absolute top-2 left-2 bg-slate-950/80 px-2 py-1 rounded text-[10px] font-mono text-cyan-300 border border-slate-800">
-                    Epoch 1: {selectedField.epochs[0]?.epochDate}
+              <div className="grid grid-cols-2 gap-2 w-full h-full p-2">
+                <div className="relative flex flex-col items-center justify-center bg-astro-950 rounded-lg overflow-hidden border border-astro-700/60">
+                  <canvas ref={canvasRefLeft} width={512} height={512} className="w-full h-full object-contain" />
+                  <div className="absolute top-2 left-2 bg-astro-950/90 px-2 py-1 rounded text-[10px] font-telemetry text-astro-text border border-astro-700">
+                    T1: {selectedField.epochs[0]?.epochDate}
                   </div>
                 </div>
-                <div className="relative h-full">
-                  <canvas ref={canvasRefRight} width={512} height={512} className="w-full h-full object-cover" />
-                  <div className="absolute top-2 left-2 bg-slate-950/80 px-2 py-1 rounded text-[10px] font-mono text-teal-300 border border-slate-800">
-                    Epoch {totalEpochs}: {selectedField.epochs[totalEpochs - 1]?.epochDate}
+                <div className="relative flex flex-col items-center justify-center bg-astro-950 rounded-lg overflow-hidden border border-astro-700/60">
+                  <canvas ref={canvasRefRight} width={512} height={512} className="w-full h-full object-contain" />
+                  <div className="absolute top-2 left-2 bg-astro-950/90 px-2 py-1 rounded text-[10px] font-telemetry text-cyan-glow border border-astro-700">
+                    T{totalEpochs}: {selectedField.epochs[totalEpochs - 1]?.epochDate}
                   </div>
                 </div>
               </div>
             )}
 
-            {/* 3. OPACITY / CURTAIN WIPE VIEW */}
+            {/* Curtain Wipe Split Screen */}
             {blinkMode === 'opacity-overlay' && (
-              <div className="relative w-full h-full">
-                {/* Under layer (Epoch 1) */}
-                <canvas ref={canvasRefLeft} width={512} height={512} className="absolute inset-0 w-full h-full" />
-                {/* Over layer (Epoch 3) with clip-path wipe */}
-                <div 
-                  className="absolute inset-0 overflow-hidden" 
-                  style={{ 
-                    clipPath: `polygon(${wipePosition}% 0, 100% 0, 100% 100%, ${wipePosition}% 100%)`,
-                    opacity: overlayOpacity
-                  }}
-                >
-                  <canvas ref={canvasRefRight} width={512} height={512} className="w-full h-full" />
+              <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <canvas ref={canvasRefLeft} width={512} height={512} className="w-full h-full object-contain" />
                 </div>
-                {/* Wipe Divider Line */}
                 <div 
-                  className="absolute top-0 bottom-0 w-0.5 bg-cyan-400 shadow-[0_0_10px_#00f2fe]"
+                  className="absolute inset-y-0 right-0 overflow-hidden flex items-center justify-end"
+                  style={{ width: `${100 - wipePosition}%` }}
+                >
+                  <div className="w-[500px] h-full flex items-center justify-center">
+                    <canvas ref={canvasRefRight} width={512} height={512} className="w-full h-full object-contain" />
+                  </div>
+                </div>
+                {/* Curtain Divider Line */}
+                <div 
+                  className="absolute inset-y-0 w-0.5 bg-cyan-glow shadow-glow-cyan"
                   style={{ left: `${wipePosition}%` }}
                 />
-                <div className="absolute top-3 left-3 bg-slate-950/80 px-2 py-1 rounded text-[10px] font-mono text-cyan-300 border border-slate-800">
-                  Slide or blend to inspect changes across epochs
-                </div>
               </div>
             )}
 
-            {/* 4. DIFFERENCE IMAGE VIEW */}
+            {/* Difference Image View */}
             {blinkMode === 'difference-image' && (
-              <div className="relative w-full h-full">
-                <canvas ref={canvasRefDiff} width={512} height={512} className="w-full h-full" />
-                <div className="absolute top-3 left-3 bg-slate-950/80 px-3 py-1.5 rounded-lg border border-slate-700 text-xs font-mono">
-                  <div className="text-cyan-300 font-bold">MATHEMATICAL DIFFERENCE: I(t₂) - I(t₁)</div>
-                  <div className="text-slate-400 text-[11px]">Red = Brightened / Positive Flux • Blue = Vanished / Negative Flux</div>
+              <div className="relative w-full h-full flex items-center justify-center">
+                <canvas ref={canvasRefDiff} width={512} height={512} className="rounded shadow-2xl max-w-full max-h-full object-contain" />
+                <div className="absolute top-3 left-3 bg-astro-950/90 backdrop-blur-md px-3 py-1.5 rounded-xl border border-astro-700 font-telemetry text-xs shadow-lg flex items-center gap-2">
+                  <Activity className="w-3.5 h-3.5 text-blue-accent" />
+                  <span className="text-astro-text font-bold">OPTIMAL DIFFERENCE MATRIX (ΔI = T₂ − T₁)</span>
                 </div>
               </div>
             )}
-          </div>
-
-          {/* Observation Timeline Bar */}
-          <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-slate-300 flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-cyan-400" /> Observation Timeline
-              </span>
-              <span className="text-[11px] font-mono text-slate-400">
-                Temporal Baseline: {selectedField.epochs[0]?.epochDate} ➔ {selectedField.epochs[totalEpochs - 1]?.epochDate}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-2 pt-1">
-              {selectedField.epochs.map((ep, idx) => (
-                <button
-                  key={ep.id}
-                  onClick={() => setCurrentEpochIdx(idx)}
-                  className={`flex-1 p-2 rounded-lg border text-left transition-all ${
-                    currentEpochIdx === idx
-                      ? 'bg-cyan-500/20 border-cyan-500 text-cyan-300 shadow-sm'
-                      : 'bg-slate-900 border-slate-800 text-slate-400 hover:bg-slate-850 hover:text-slate-200'
-                  }`}
-                >
-                  <div className="text-[10px] uppercase font-mono text-cyan-500">Epoch {idx + 1}</div>
-                  <div className="font-mono text-xs font-semibold">{ep.epochDate}</div>
-                  <div className="text-[10px] text-slate-500 truncate">{ep.telescope}</div>
-                </button>
-              ))}
-            </div>
           </div>
         </div>
 
-        {/* Right 4 Cols: Candidate Comparison & Scientific Analysis */}
+        {/* Right Column: Epoch Timeline & Astrometric Motion Telemetry (4 cols) */}
         <div className="lg:col-span-4 space-y-4">
-          <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-4 space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-cyan-400" />
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Detected Transients in Blink
-                </h3>
-              </div>
-              <span className="text-[10px] font-mono text-cyan-400">
-                {selectedField.candidates.length} Targets
-              </span>
+          {/* Epoch Timeline Card */}
+          <div className="bg-astro-900/90 rounded-2xl border border-astro-700 p-4 space-y-3 shadow-md">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-astro-dim font-mono">
+              Temporal Observation Baseline
+            </h3>
+            <div className="space-y-2">
+              {selectedField.epochs.map((ep, idx) => {
+                const isActive = currentEpochIdx === idx && blinkMode === 'auto-blink';
+                return (
+                  <div
+                    key={ep.id}
+                    onClick={() => {
+                      setIsPlaying(false);
+                      setCurrentEpochIdx(idx);
+                    }}
+                    className={`p-3 rounded-xl border cursor-pointer transition-all ${
+                      isActive 
+                        ? 'bg-astro-850 border-cyan-glow text-cyan-glow shadow-glow-cyan-sm' 
+                        : 'bg-astro-950/60 border-astro-700 text-astro-muted hover:bg-astro-850 hover:text-astro-text'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span>Epoch {idx + 1} — {ep.epochDate}</span>
+                      <span className="font-telemetry text-[10px] text-astro-dim">JD {ep.epochJD.toFixed(1)}</span>
+                    </div>
+                    <div className="text-[11px] font-mono text-astro-dim mt-1">
+                      {ep.telescope} • {ep.instrument}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Detected Displacements */}
+          <div className="bg-astro-900/90 rounded-2xl border border-astro-700 p-4 space-y-3 shadow-md">
+            <div className="flex items-center justify-between">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-astro-dim font-mono">
+                Detected Motion Signatures
+              </h3>
+              <span className="text-[10px] font-mono text-cyan-glow">{selectedField.candidates.length} Detected</span>
             </div>
 
-            <div className="space-y-2.5">
-              {selectedField.candidates.map((cand) => (
-                <div
-                  key={cand.id}
-                  className="p-3 rounded-xl bg-slate-800/70 border border-slate-700/80 hover:border-cyan-500/50 transition-all space-y-1.5"
-                >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <span className="text-xs font-bold text-white block">{cand.name}</span>
-                      <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border inline-block mt-0.5 ${
-                        cand.type === 'Possible Moving Object' ? 'bg-cyan-950 text-cyan-300 border-cyan-800' :
-                        cand.type === 'Possible Variable Source' ? 'bg-amber-950 text-amber-300 border-amber-800' :
-                        'bg-rose-950 text-rose-300 border-rose-800'
-                      }`}>
-                        {cand.type}
-                      </span>
-                    </div>
-                    <span className="text-xs font-mono text-emerald-400 font-semibold">
-                      {cand.snr.toFixed(1)} σ
-                    </span>
+            <div className="space-y-2">
+              {selectedField.candidates.map((c) => (
+                <div key={c.id} className="p-2.5 rounded-xl bg-astro-950/60 border border-astro-700/80 text-xs">
+                  <div className="flex items-center justify-between font-bold">
+                    <span className="text-astro-text">{c.id}</span>
+                    <span className="font-telemetry text-cyan-glow">{c.displacementArcsec.toFixed(2)}&quot;</span>
                   </div>
-
-                  <div className="grid grid-cols-2 gap-2 text-[11px] font-mono text-slate-400 bg-slate-900/60 p-2 rounded">
-                    <div>
-                      <span className="text-slate-500 block">Angular Shift:</span>
-                      <span className="text-slate-200">{cand.displacementArcsec.toFixed(2)}"</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500 block">Motion Rate:</span>
-                      <span className="text-cyan-400">{cand.displacementRateArcsecPerDay.toFixed(4)} "/day</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500 block">Magnitude:</span>
-                      <span className="text-slate-200">{cand.apparentMagnitude.toFixed(1)} mag</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-500 block">Δ Mag:</span>
-                      <span className="text-amber-400">{cand.deltaMagnitude.toFixed(2)} mag</span>
-                    </div>
+                  <div className="text-[10px] text-astro-muted mt-0.5">{c.type}</div>
+                  <div className="flex items-center justify-between text-[10px] font-telemetry text-astro-dim mt-1 pt-1 border-t border-astro-700/50">
+                    <span>Rate: {c.displacementRateArcsecPerDay.toFixed(4)}&quot;/day</span>
+                    <span className="text-emerald-400 font-semibold">{c.status}</span>
                   </div>
-
-                  {cand.orbitHypothesis && (
-                    <div className="text-[11px] text-slate-300 bg-cyan-950/30 p-2 rounded border border-cyan-900/50">
-                      <span className="text-cyan-400 font-semibold block">Heliocentric Orbital Fit:</span>
-                      Distance ~{cand.orbitHypothesis.estimatedDistanceAU} AU (Trans-Neptunian Candidate)
-                    </div>
-                  )}
                 </div>
               ))}
             </div>
 
             <button
               onClick={onNavigateToDiscovery}
-              className="w-full mt-2 py-2.5 px-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20 transition-all"
+              className="w-full flex items-center justify-center gap-2 py-2 rounded-xl bg-gradient-to-r from-cyan-glow to-blue-accent text-astro-950 font-bold text-xs shadow-glow-cyan-sm hover:opacity-90 transition-all"
             >
-              <span>Launch Full AI Discovery Pipeline</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Transfer to AI Pipeline</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </button>
-          </div>
-
-          {/* Scientific Disclaimer Note */}
-          <div className="bg-amber-950/20 border border-amber-900/40 p-3 rounded-xl flex items-start gap-2.5 text-xs text-amber-200/90">
-            <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-            <div>
-              <span className="font-semibold block text-amber-300">Astrometric Alignment Note:</span>
-              Blinking compares registered pixel coordinates against astrometric references. Visual shifts must be validated for parallax, refraction, and detector distortion before confirming dynamic motion.
-            </div>
           </div>
         </div>
       </div>
     </div>
   );
 };
-

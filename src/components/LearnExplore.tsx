@@ -2,23 +2,108 @@ import React, { useState } from 'react';
 import { 
   BookOpen, 
   HelpCircle, 
-  Lightbulb, 
   CheckCircle2, 
+  XCircle,
   Layers, 
   Compass, 
   FileCode, 
   Eye, 
   Activity, 
   Orbit, 
-  ShieldCheck,
-  ChevronRight,
-  Sparkles
+  ShieldCheck, 
+  Sparkles,
+  RotateCcw,
+  Award
 } from 'lucide-react';
+
+interface QuizQuestion {
+  id: number;
+  question: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+const ASTRONOMY_MCQS: QuizQuestion[] = [
+  {
+    id: 1,
+    question: 'Why does near-infrared light (0.75 – 5.0 μm) penetrate dense interstellar dust clouds far better than visible optical light?',
+    options: [
+      'Dust grains amplify infrared photons via stimulated emission',
+      'Interstellar dust scattering scales steeply as 1/λ⁴, so longer infrared wavelengths scatter much less',
+      'Infrared photons travel faster than visible photons in vacuum',
+      'Cosmic dust absorbs only ultraviolet and X-ray wavelengths'
+    ],
+    correctIndex: 1,
+    explanation: 'Rayleigh/Mie dust scattering drops rapidly with increasing wavelength (∝ 1/λ⁴), allowing NIR light to pass through nebulae like Orion M42.'
+  },
+  {
+    id: 2,
+    question: 'Which molecular species produces a prominent absorption feature near 3.3 μm in cold brown dwarfs and giant exoplanets?',
+    options: [
+      'Molecular Nitrogen (N₂)',
+      'Methane (CH₄)',
+      'Carbon Dioxide (CO₂) only',
+      'Helium (He)'
+    ],
+    correctIndex: 1,
+    explanation: 'Fundamental C–H stretching vibrations in Methane (CH₄) create a deep diagnostic absorption band around 3.3 μm in Long-NIR.'
+  },
+  {
+    id: 3,
+    question: 'In a FITS file, what is the standard block size for ASCII header keyword cards?',
+    options: [
+      '512 bytes',
+      '1024 bytes',
+      '2880 bytes (36 cards of 80 characters each)',
+      '4096 bytes'
+    ],
+    correctIndex: 2,
+    explanation: 'The IAU FITS standard stores header metadata in 2880-byte logical records consisting of 80-character ASCII keyword cards.'
+  },
+  {
+    id: 4,
+    question: 'How does optimal difference imaging (e.g., ZOGY) isolate moving or variable sources between two epochs?',
+    options: [
+      'By deleting all pixels below 100 ADU',
+      'By matching the Point-Spread Function (PSF) of the reference frame and subtracting it from the science frame',
+      'By converting RA/Dec coordinates into Galactic latitude',
+      'By averaging all 102 spectral channels into grayscale'
+    ],
+    correctIndex: 1,
+    explanation: 'PSF-matched subtraction cancels out stationary stars to zero mean residual noise, leaving only moving objects, transients, and variables.'
+  },
+  {
+    id: 5,
+    question: 'What is the approximate apparent daily proper motion of a hypothetical outer Solar System body at ~470 AU?',
+    options: [
+      '~15 arcminutes per day',
+      '~1.5 degrees per day',
+      '~0.03 – 0.04 arcseconds per day (dominated by Earth’s parallax reflex)',
+      'Zero arcseconds per year'
+    ],
+    correctIndex: 2,
+    explanation: 'At ~470 AU, orbital velocity is extremely slow; apparent sky motion (~0.037"/day) is dominated by Earth’s annual orbital reflex.'
+  },
+  {
+    id: 6,
+    question: 'Before claiming any astronomical candidate discovery, what verification steps are mandatory?',
+    options: [
+      'Cross-matching Gaia DR3/MPC catalogs, checking PSF consistency, and obtaining multi-epoch independent observatory recovery',
+      'Checking only a single-epoch raw JPEG preview',
+      'Ignoring background RMS noise thresholds',
+      'Assuming all uncatalogued 3-sigma spikes are new planets'
+    ],
+    correctIndex: 0,
+    explanation: 'Responsible astronomy requires falsifying artifacts, cross-matching Gaia/MPC, and confirming parallax/motion across independent facilities.'
+  }
+];
 
 export const LearnExplore: React.FC = () => {
   const [selectedTopicId, setSelectedTopicId] = useState<string>('infrared');
-  const [quizScore, setQuizScore] = useState<number | null>(null);
+  const [activeView, setActiveView] = useState<'courseware' | 'mcqs'>('courseware');
   const [quizAnswers, setQuizAnswers] = useState<Record<number, number>>({});
+  const [quizSubmitted, setQuizSubmitted] = useState<boolean>(false);
 
   const topics = [
     {
@@ -99,211 +184,265 @@ Because telescope seeing and atmospheric conditions vary, modern algorithms (lik
       id: 'moving-objects',
       title: '8. Hunting Moving Objects in the Solar System',
       icon: Orbit,
-      summary: 'From near-Earth asteroids to outer Kuiper Belt dwarf planets.',
-      content: `Solar system objects move against the background stars due to two components:
-1. Orbital Motion: Governed by Kepler's Third Law (P² = a³). Closer objects orbit faster; distant objects orbit extremely slowly (e.g. at 500 AU, orbital period is ~11,000 years).
-2. Parallactic Reflex: As Earth moves around the Sun at 30 km/s, nearby objects appear to shift retrogradely by angle π ≈ 1 / d(AU). Measuring the reflex shift allows direct distance calculation.`
+      summary: 'Asteroids, comets, Kuiper Belt Objects, and the hypothetical Planet X.',
+      content: `Objects orbiting the Sun show characteristic apparent motion that decreases with distance from the Sun (Kepler's Third Law: v ∝ 1/√r).
+• Near-Earth Asteroids: Move degrees per day.
+• Main-Belt Asteroids: Move ~10–15 arcminutes per day.
+• Kuiper Belt Objects (30–50 AU): Move ~1–3 arcseconds per hour.
+• Hypothetical Planet X (~400–800 AU): Apparent retrograde motion is dominated by Earth's orbital reflex motion, drifting at merely 0.02–0.05 arcseconds per day.`
     },
     {
-      id: 'planet-x',
-      title: '9. The Science of the Planet X Hypothesis',
+      id: 'etno-clustering',
+      title: '9. Extreme TNOs & The Planet X Hypothesis',
       icon: Orbit,
-      summary: 'Gravitational clustering among Extreme Trans-Neptunian Objects (ETNOs).',
-      content: `The modern Planet X hypothesis (Batygin & Brown, 2016) is based on orbital anomalies among Extreme Trans-Neptunian Objects (ETNOs) with semi-major axes > 150 AU and perihelia > 30 AU (such as Sedna and 2012 VP113).
-
-Their arguments of perihelion (ω ≈ 318°) and physical orbital planes are clustered together with a statistical probability of random chance < 0.2%. A hypothetical 5–10 Earth mass perturber in an eccentric, inclined orbit (~400–800 AU) can self-consistently explain this gravitational confinement.`
+      summary: 'The orbital anomalies motivating the search for a 5-10 Earth mass outer planet.',
+      content: `The Planet X hypothesis (Batygin & Brown 2016) stems from statistical anomalies among Extreme Trans-Neptunian Objects (ETNOs) with semi-major axes a > 150 AU and perihelia q > 30 AU:
+1. Argument of Perihelion Clustering: Perihelia cluster near ω ≈ 318°.
+2. Physical Orbital Alignment: Longitudes of ascending node (Ω) and perihelion (ϖ) show tight spatial clustering that should disperse within a billion years without a gravitational shepherd.
+3. High Inclination Objects: Predicts a population of highly inclined, retrograde TNOs that have since been discovered.`
     },
     {
-      id: 'verification',
-      title: '10. Scientific Verification & Anti-Artifact Protocols',
+      id: 'responsible-astronomy',
+      title: '10. Responsible Astronomy: Verification vs Sensation',
       icon: ShieldCheck,
-      summary: 'Avoiding false positives: cosmic rays, detector ghosting, and peer review.',
-      content: `In astronomy, extraordinary claims require rigorous multi-facility verification.
-Common False Positives:
-• Cosmic Ray Hits: Direct charge deposition on CCDs; rejected because their sharpness exceeds the telescope optical PSF (FWHM < 1.0 px).
-• Electronic Bleeding & Diffraction Spikes: Charge leakage from bright saturated stars.
-• Optical Ghosts & Reflections: Internal reflections within telescope corrector lenses.
-
-Scientific Directive: SKYENT flags candidates for follow-up but never claims independent discoveries. True discoveries require multi-epoch astrometry, independent confirmation, and submission to the Minor Planet Center or peer-reviewed literature.`
+      summary: 'Why multiple independent checks are required before claiming any discovery.',
+      content: `In modern observational astronomy, anomalous signals are overwhelmingly mundane before being confirmed exotic:
+• Image Artifacts: Ghost reflections, diffraction spikes, warm pixels, and cosmic ray hits can mimic real sources.
+• Cross-Matching: Candidates must be verified against Gaia DR3, Minor Planet Center (MPC) ephemerides, and previous survey baselines.
+• Independent Recovery: A genuine moving object requires follow-up observations from at least two separate observatories with measured parallax reflex over months.`
     }
   ];
-
-  const quizQuestions = [
-    {
-      q: 'Why does near-infrared light penetrate interstellar dust clouds better than optical light?',
-      options: [
-        'Infrared light has longer wavelengths, resulting in significantly lower Rayleigh scattering.',
-        'Infrared light travels faster than visible light through nebulae.',
-        'Dust grains absorb all infrared light and convert it into radio waves.',
-        'Optical light is blocked by dark matter while infrared passes through.'
-      ],
-      correct: 0
-    },
-    {
-      q: 'What is the characteristic absorption feature used to identify water-ice crusts on Trans-Neptunian objects?',
-      options: [
-        'Deep absorption dips around 1.5 μm and 2.0 μm.',
-        'Strong emission peaks in the ultraviolet at 0.12 μm.',
-        'Iron-hydride bands at 0.99 μm.',
-        'Carbon dioxide peaks at 15.0 μm only.'
-      ],
-      correct: 0
-    },
-    {
-      q: 'What primary orbital clustering anomaly among Extreme TNOs motivates the Planet X hypothesis?',
-      options: [
-        'Alignment of the arguments of perihelion (ω) and physical orbital planes.',
-        'All Kuiper belt objects moving at identical speeds.',
-        'Direct collision trajectories with Pluto.',
-        'Complete absence of comets in the inner solar system.'
-      ],
-      correct: 0
-    }
-  ];
-
-  const handleSelectQuiz = (qIdx: number, optIdx: number) => {
-    setQuizAnswers(prev => ({ ...prev, [qIdx]: optIdx }));
-  };
-
-  const calculateScore = () => {
-    let score = 0;
-    quizQuestions.forEach((q, idx) => {
-      if (quizAnswers[idx] === q.correct) score++;
-    });
-    setQuizScore(score);
-  };
 
   const currentTopic = topics.find(t => t.id === selectedTopicId) || topics[0];
+
+  const handleSelectAnswer = (qId: number, optionIdx: number) => {
+    if (quizSubmitted) return;
+    setQuizAnswers(prev => ({ ...prev, [qId]: optionIdx }));
+  };
+
+  const correctCount = ASTRONOMY_MCQS.reduce((acc, q) => {
+    return acc + (quizAnswers[q.id] === q.correctIndex ? 1 : 0);
+  }, 0);
+
+  const handleResetQuiz = () => {
+    setQuizAnswers({});
+    setQuizSubmitted(false);
+  };
 
   return (
     <div className="space-y-4">
       {/* Top Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 p-4 rounded-2xl border border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-astro-900/75 backdrop-blur-md p-4 rounded-2xl border border-astro-700 shadow-md">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
+          <div className="p-2.5 rounded-xl bg-cyan-950 border border-cyan-800 text-cyan-glow">
             <BookOpen className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <span>Learn & Explore — Astronomical Academy</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800">
-                10 GUIDED MODULES
+            <h2 className="text-sm font-bold text-astro-text flex items-center gap-2">
+              <span>Interactive Astronomy Learning &amp; MCQ Assessment</span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-astro-950 text-cyan-glow border border-astro-700">
+                10 MODULES + MCQs
               </span>
             </h2>
-            <p className="text-xs text-slate-400">
-              Fundamental principles of infrared observational astronomy, difference imaging, and candidate verification.
+            <p className="text-xs text-astro-muted">
+              Deep foundational concepts in infrared astronomy, FITS standards, difference imaging, and interactive MCQ self-testing.
             </p>
           </div>
         </div>
+
+        {/* Mode Switcher: Courseware vs MCQs */}
+        <div className="flex items-center bg-astro-950 p-1 rounded-xl border border-astro-700">
+          <button
+            onClick={() => setActiveView('courseware')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+              activeView === 'courseware'
+                ? 'bg-cyan-glow text-astro-950 font-semibold shadow-glow-cyan-sm'
+                : 'text-astro-muted hover:text-astro-text'
+            }`}
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>10 Study Modules</span>
+          </button>
+          <button
+            onClick={() => setActiveView('mcqs')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+              activeView === 'mcqs'
+                ? 'bg-cyan-glow text-astro-950 font-semibold shadow-glow-cyan-sm'
+                : 'text-astro-muted hover:text-astro-text'
+            }`}
+          >
+            <HelpCircle className="w-3.5 h-3.5" />
+            <span>Interactive MCQs ({ASTRONOMY_MCQS.length})</span>
+          </button>
+        </div>
       </div>
 
-      {/* Grid: Topics Sidebar & Reading Pane */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* Left Column: Topics Navigation (4 cols) */}
-        <div className="lg:col-span-4 bg-slate-900/90 rounded-2xl border border-slate-800 p-4 space-y-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
-            Curriculum Modules
-          </h3>
-          <div className="space-y-1.5 max-h-[580px] overflow-y-auto pr-1">
-            {topics.map((t) => {
-              const Icon = t.icon;
-              const isSelected = t.id === selectedTopicId;
-              return (
-                <div
-                  key={t.id}
-                  onClick={() => setSelectedTopicId(t.id)}
-                  className={`p-2.5 rounded-xl border cursor-pointer transition-all ${
-                    isSelected
-                      ? 'bg-cyan-500/20 border-cyan-400 text-white shadow-md'
-                      : 'bg-slate-800/50 border-slate-700/60 text-slate-300 hover:bg-slate-800'
-                  }`}
+      {/* View 1: 10 Guided Educational Modules */}
+      {activeView === 'courseware' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          {/* Left Column: Topics List (4 cols) */}
+          <div className="lg:col-span-4 bg-astro-900/75 backdrop-blur-md rounded-2xl border border-astro-700 p-4 space-y-2 shadow-md">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-astro-dim font-mono mb-2">
+              Educational Courseware
+            </h3>
+            <div className="space-y-1.5 max-h-[600px] overflow-y-auto pr-1">
+              {topics.map((t) => {
+                const Icon = t.icon;
+                const isSelected = selectedTopicId === t.id;
+                return (
+                  <div
+                    key={t.id}
+                    onClick={() => setSelectedTopicId(t.id)}
+                    className={`p-3 rounded-xl border cursor-pointer transition-all ${
+                      isSelected
+                        ? 'bg-astro-850 border-cyan-glow text-cyan-glow shadow-glow-cyan-sm'
+                        : 'bg-astro-950/60 border-astro-700 text-astro-muted hover:bg-astro-850 hover:text-astro-text'
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5 font-bold text-xs">
+                      <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? 'text-cyan-glow' : 'text-astro-dim'}`} />
+                      <span>{t.title}</span>
+                    </div>
+                    <p className="text-[10px] text-astro-dim mt-1 line-clamp-1">{t.summary}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right Column: Active Topic Body (8 cols) */}
+          <div className="lg:col-span-8 bg-astro-900/75 backdrop-blur-md rounded-2xl border border-astro-700 p-6 space-y-4 shadow-xl">
+            <div className="border-b border-astro-700 pb-3 flex items-center justify-between">
+              <h3 className="text-base font-bold text-white">{currentTopic.title}</h3>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-astro-950 text-cyan-glow border border-astro-700">
+                ACADEMIC REFERENCE
+              </span>
+            </div>
+
+            <div className="prose prose-invert max-w-none text-xs text-astro-muted leading-relaxed whitespace-pre-line font-sans space-y-3">
+              {currentTopic.content}
+            </div>
+
+            <div className="pt-4 border-t border-astro-700/60 flex justify-end">
+              <button
+                onClick={() => setActiveView('mcqs')}
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-astro-850 hover:bg-astro-800 text-cyan-glow border border-cyan-glow/40 text-xs font-semibold transition-all"
+              >
+                <HelpCircle className="w-3.5 h-3.5" />
+                <span>Test Your Knowledge with MCQs</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* View 2: Interactive MCQs */}
+      {activeView === 'mcqs' && (
+        <div className="bg-astro-900/75 backdrop-blur-md rounded-2xl border border-astro-700 p-5 space-y-5 shadow-xl">
+          {/* Quiz Header & Score Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-astro-700">
+            <div className="flex items-center gap-2.5">
+              <Award className="w-5 h-5 text-cyan-glow" />
+              <div>
+                <h3 className="text-sm font-bold text-astro-text">
+                  Astrophysics &amp; Observatory Assessment (MCQs)
+                </h3>
+                <p className="text-xs text-astro-muted">
+                  Select the best answer for each question and submit to verify your understanding.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              {quizSubmitted && (
+                <div className="px-3 py-1.5 rounded-xl bg-astro-950 border border-cyan-glow/50 font-mono text-xs text-cyan-glow font-bold">
+                  SCORE: {correctCount} / {ASTRONOMY_MCQS.length} ({Math.round((correctCount / ASTRONOMY_MCQS.length) * 100)}%)
+                </div>
+              )}
+
+              <button
+                onClick={handleResetQuiz}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-astro-850 hover:bg-astro-800 text-astro-muted hover:text-astro-text border border-astro-700 text-xs font-medium transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset</span>
+              </button>
+
+              {!quizSubmitted && (
+                <button
+                  onClick={() => setQuizSubmitted(true)}
+                  disabled={Object.keys(quizAnswers).length === 0}
+                  className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-cyan-glow to-blue-accent text-astro-950 font-bold text-xs shadow-glow-cyan-sm disabled:opacity-50 transition-all"
                 >
-                  <div className="flex items-center gap-2 font-semibold text-xs">
-                    <Icon className={`w-4 h-4 ${isSelected ? 'text-cyan-400' : 'text-slate-400'}`} />
-                    <span>{t.title}</span>
+                  Check Answers
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Questions Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {ASTRONOMY_MCQS.map((q, qIdx) => {
+              const selectedOpt = quizAnswers[q.id];
+              return (
+                <div key={q.id} className="p-4 rounded-xl bg-astro-950/75 border border-astro-700/80 space-y-3">
+                  <div className="flex items-start gap-2">
+                    <span className="text-[11px] font-mono font-bold text-cyan-glow px-1.5 py-0.5 rounded bg-astro-900 border border-astro-700 shrink-0">
+                      Q{qIdx + 1}
+                    </span>
+                    <h4 className="text-xs font-semibold text-astro-text leading-relaxed">
+                      {q.question}
+                    </h4>
                   </div>
-                  <div className="text-[10px] text-slate-400 line-clamp-1 mt-0.5 ml-6">
-                    {t.summary}
+
+                  <div className="space-y-1.5">
+                    {q.options.map((opt, optIdx) => {
+                      const isChosen = selectedOpt === optIdx;
+                      const isCorrect = q.correctIndex === optIdx;
+
+                      let optClass = 'bg-astro-900/70 border-astro-700 text-astro-muted hover:bg-astro-850 hover:text-astro-text';
+                      if (quizSubmitted) {
+                        if (isCorrect) {
+                          optClass = 'bg-emerald-950/80 border-emerald-500 text-emerald-200';
+                        } else if (isChosen && !isCorrect) {
+                          optClass = 'bg-red-950/80 border-red-500 text-red-200';
+                        }
+                      } else if (isChosen) {
+                        optClass = 'bg-cyan-950/80 border-cyan-glow text-cyan-glow shadow-glow-cyan-sm';
+                      }
+
+                      return (
+                        <button
+                          key={optIdx}
+                          type="button"
+                          onClick={() => handleSelectAnswer(q.id, optIdx)}
+                          className={`w-full text-left px-3 py-2 rounded-lg border text-xs transition-all flex items-center justify-between gap-2 ${optClass}`}
+                        >
+                          <span>
+                            <span className="font-mono font-bold mr-2 opacity-70">
+                              {String.fromCharCode(65 + optIdx)}.
+                            </span>
+                            {opt}
+                          </span>
+                          {quizSubmitted && isCorrect && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
+                          {quizSubmitted && isChosen && !isCorrect && <XCircle className="w-4 h-4 text-red-400 shrink-0" />}
+                        </button>
+                      );
+                    })}
                   </div>
+
+                  {quizSubmitted && (
+                    <div className="p-2.5 rounded-lg bg-astro-900/90 border border-astro-700 text-[11px] text-astro-muted leading-relaxed">
+                      <span className="font-mono text-cyan-glow font-bold mr-1">EXPLANATION:</span>
+                      {q.explanation}
+                    </div>
+                  )}
                 </div>
               );
             })}
           </div>
         </div>
-
-        {/* Right Column: Active Topic Deep Dive (8 cols) */}
-        <div className="lg:col-span-8 space-y-4">
-          <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-6 space-y-4">
-            <div className="pb-3 border-b border-slate-800">
-              <span className="text-[10px] font-mono text-cyan-400 uppercase tracking-wider">ASTRONOMICAL SCIENCE GUIDE</span>
-              <h2 className="text-xl font-bold text-white mt-1">{currentTopic.title}</h2>
-              <p className="text-xs text-slate-400 mt-1">{currentTopic.summary}</p>
-            </div>
-
-            <div className="prose prose-invert max-w-none text-xs leading-relaxed text-slate-300 whitespace-pre-line space-y-3">
-              {currentTopic.content}
-            </div>
-          </div>
-
-          {/* Interactive Knowledge Check Quiz */}
-          <div className="bg-slate-900/90 rounded-2xl border border-slate-800 p-6 space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-              <div className="flex items-center gap-2">
-                <HelpCircle className="w-4 h-4 text-cyan-400" />
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                  Interactive Knowledge Verification Quiz
-                </h3>
-              </div>
-              {quizScore !== null && (
-                <span className="text-xs font-mono font-bold text-emerald-400">
-                  Score: {quizScore} / {quizQuestions.length} Correct
-                </span>
-              )}
-            </div>
-
-            <div className="space-y-4">
-              {quizQuestions.map((q, qIdx) => (
-                <div key={qIdx} className="space-y-2 text-xs">
-                  <span className="font-semibold text-slate-200 block">
-                    Q{qIdx + 1}: {q.q}
-                  </span>
-                  <div className="space-y-1.5">
-                    {q.options.map((opt, optIdx) => {
-                      const isSelected = quizAnswers[qIdx] === optIdx;
-                      return (
-                        <div
-                          key={optIdx}
-                          onClick={() => handleSelectQuiz(qIdx, optIdx)}
-                          className={`p-2 rounded-lg border cursor-pointer transition-all flex items-center gap-2 ${
-                            isSelected
-                              ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200'
-                              : 'bg-slate-800/60 border-slate-700/60 text-slate-300 hover:bg-slate-800'
-                          }`}
-                        >
-                          <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                            isSelected ? 'border-cyan-400 bg-cyan-400' : 'border-slate-500'
-                          }`}>
-                            {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-slate-950" />}
-                          </div>
-                          <span>{opt}</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-
-              <button
-                onClick={calculateScore}
-                className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-bold text-xs shadow-lg shadow-cyan-500/20 transition-all"
-              >
-                Submit and Check Answers
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 };
-

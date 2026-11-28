@@ -1,71 +1,105 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --bg-primary: #060910;
+    --bg-secondary: #0B1220;
+    --bg-panel: #101A29;
+    --accent-primary: #55DDF5;
+    --accent-secondary: #3988FF;
+    --text-primary: #EDF4FF;
+    --text-secondary: #8795A9;
+    --border-color: #202D40;
+  }
+
   body {
-    @apply bg-slate-950 text-slate-100 font-sans min-h-screen overflow-x-hidden;
+    background-color: #060910;
+    color: #EDF4FF;
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
     background-image: 
-      radial-gradient(circle at 15% 20%, rgba(14, 165, 233, 0.08) 0%, transparent 40%),
-      radial-gradient(circle at 85% 75%, rgba(121, 40, 202, 0.08) 0%, transparent 40%),
-      radial-gradient(circle at 50% 50%, rgba(3, 7, 18, 1) 0%, rgba(2, 6, 23, 1) 100%);
+      radial-gradient(circle at 10% 15%, rgba(85, 221, 245, 0.05) 0%, transparent 45%),
+      radial-gradient(circle at 90% 80%, rgba(57, 136, 255, 0.05) 0%, transparent 45%),
+      radial-gradient(circle at 50% 50%, #060910 0%, #04060B 100%);
   }
 }
 
-/* Custom Astronomical Reticle and Grid */
+/* Custom Reticle and Coordinate Overlays */
 .astro-grid {
-  background-size: 40px 40px;
+  background-size: 32px 32px;
   background-image: 
-    linear-gradient(to right, rgba(56, 189, 248, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(85, 221, 245, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(85, 221, 245, 0.04) 1px, transparent 1px);
 }
 
-/* Custom Scrollbars for Data Panels */
+.astro-grid-fine {
+  background-size: 16px 16px;
+  background-image: 
+    linear-gradient(to right, rgba(85, 221, 245, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(85, 221, 245, 0.03) 1px, transparent 1px);
+}
+
+/* Glass Panels with Scientific Precision */
+.sci-panel {
+  background: rgba(16, 26, 41, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid #202D40;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sci-panel-hover:hover {
+  border-color: rgba(85, 221, 245, 0.35);
+  box-shadow: 0 4px 24px -2px rgba(6, 9, 16, 0.6), 0 0 16px -4px rgba(85, 221, 245, 0.15);
+}
+
+/* Telemetry & Scientific Display Typography */
+.font-telemetry {
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: -0.02em;
+}
+
+/* Scientific Scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.6);
+  background: rgba(11, 18, 32, 0.7);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(56, 189, 248, 0.3);
-  border-radius: 3px;
+  background: #202D40;
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(56, 189, 248, 0.6);
+  background: #55DDF5;
 }
 
-/* Glow effects */
-.glow-cyan {
-  box-shadow: 0 0 20px -3px rgba(6, 182, 212, 0.35);
+/* Glow Utilities */
+.glow-primary {
+  box-shadow: 0 0 20px -3px rgba(85, 221, 245, 0.4);
 }
 
-.glow-magenta {
-  box-shadow: 0 0 20px -3px rgba(236, 72, 153, 0.35);
+.glow-blue {
+  box-shadow: 0 0 20px -3px rgba(57, 136, 255, 0.4);
 }
 
-.glow-amber {
-  box-shadow: 0 0 20px -3px rgba(245, 158, 11, 0.35);
+.border-glow-primary {
+  border-color: #55DDF5;
+  box-shadow: 0 0 10px rgba(85, 221, 245, 0.25);
 }
 
-/* Glassmorphism */
-.glass-panel {
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(56, 189, 248, 0.15);
+/* Range input styling */
+input[type=range] {
+  accent-color: #55DDF5;
 }
-
-.glass-panel-hover {
-  transition: all 0.2s ease-in-out;
-}
-
-.glass-panel-hover:hover {
-  background: rgba(30, 41, 59, 0.85);
-  border-color: rgba(56, 189, 248, 0.3);
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
-}
-

@@ -9,8 +9,8 @@ import {
   Info, 
   Layers, 
   Compass, 
-  Calendar,
-  FileCheck
+  Calendar, 
+  FileCheck 
 } from 'lucide-react';
 import { SkyField } from '../data/sampleObservations';
 import { CandidateSource } from '../types/astronomy';
@@ -49,20 +49,20 @@ export const DiscoveryReports: React.FC<DiscoveryReportsProps> = ({
   return (
     <div className="space-y-4">
       {/* Top Banner with Action Buttons */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 p-4 rounded-2xl border border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-astro-900/90 p-4 rounded-2xl border border-astro-700 shadow-md">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
+          <div className="p-2.5 rounded-xl bg-cyan-950 border border-cyan-800 text-cyan-glow">
             <FileText className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
+            <h2 className="text-sm font-bold text-astro-text flex items-center gap-2">
               <span>Scientific Discovery Report & Verification Dossier</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800">
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-astro-950 text-cyan-glow border border-astro-700">
                 FORMAL DOSSIER
               </span>
             </h2>
-            <p className="text-xs text-slate-400">
-              Peer-review formatted astronomical candidate report with full astrometric measurements, uncertainties, and catalog cross-matches.
+            <p className="text-xs text-astro-muted">
+              Peer-review formatted astronomical candidate dossier with full astrometric measurements, uncertainties, and catalog cross-matches.
             </p>
           </div>
         </div>
@@ -75,7 +75,7 @@ export const DiscoveryReports: React.FC<DiscoveryReportsProps> = ({
               const c = selectedField.candidates.find(item => item.id === e.target.value);
               if (c) onSelectCandidate(c);
             }}
-            className="bg-slate-800 text-slate-100 text-xs rounded-xl px-3 py-2 border border-slate-700 focus:border-cyan-500 font-mono font-medium"
+            className="bg-astro-850 text-astro-text text-xs rounded-xl px-3 py-2 border border-astro-700 focus:border-cyan-glow font-mono font-medium"
           >
             {selectedField.candidates.map(c => (
               <option key={c.id} value={c.id}>
@@ -86,16 +86,16 @@ export const DiscoveryReports: React.FC<DiscoveryReportsProps> = ({
 
           <button
             onClick={handleDownloadCSV}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-astro-850 hover:bg-astro-800 text-astro-text text-xs font-semibold border border-astro-700 transition-colors"
           >
-            <Download className="w-3.5 h-3.5 text-cyan-400" />
+            <Download className="w-3.5 h-3.5 text-cyan-glow" />
             <span>Export CSV</span>
           </button>
 
           <button
             onClick={handleDownloadPDF}
             disabled={isExporting}
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-slate-950 font-bold text-xs shadow-lg shadow-cyan-500/20 disabled:opacity-50 transition-all"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-glow to-blue-accent text-astro-950 font-bold text-xs shadow-glow-cyan-sm hover:opacity-90 disabled:opacity-50 transition-all"
           >
             <Download className="w-3.5 h-3.5" />
             <span>{isExporting ? 'Generating PDF...' : 'Download Scientific PDF'}</span>
@@ -103,183 +103,79 @@ export const DiscoveryReports: React.FC<DiscoveryReportsProps> = ({
         </div>
       </div>
 
-      {/* Report Document Stage (Styled as an Academic Astronomical Paper / Dossier) */}
-      <div className="max-w-4xl mx-auto bg-slate-900/95 rounded-2xl border border-slate-800 p-8 shadow-2xl space-y-6 text-slate-200 font-sans">
+      {/* Main Report Preview Canvas */}
+      <div className="bg-astro-900/90 rounded-2xl border border-astro-700 p-6 space-y-6 shadow-xl max-w-4xl mx-auto font-sans">
         {/* Document Header */}
-        <div className="border-b border-slate-800 pb-5 space-y-2">
-          <div className="flex items-center justify-between text-xs font-mono text-cyan-400">
-            <span>SKYENT DIGITAL OBSERVATORY • RESEARCH DOSSIER</span>
-            <span>REPORT ID: SKYENT-REP-{activeCandidate.id}</span>
+        <div className="border-b border-astro-700 pb-4 flex items-start justify-between">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-cyan-glow font-bold text-lg font-mono">SKYENT ASTRONOMICAL OBSERVATORY</span>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-astro-950 text-emerald-400 border border-astro-700">VERIFIED DOSSIER</span>
+            </div>
+            <div className="text-xs text-astro-muted font-mono mt-1">
+              RECORD ID: {activeCandidate.id} • EPOCH J2000 ASTROMETRY • IAU COMPLIANT
+            </div>
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">
-            Astrometric and Photometric Characterization Report: {activeCandidate.name}
-          </h1>
-          <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-slate-400">
-            <span>Survey Field: {selectedField.name}</span>
-            <span>•</span>
-            <span>Generated: {new Date().toISOString().split('T')[0]}</span>
-            <span>•</span>
-            <span className="text-emerald-400 font-semibold">Status: {activeCandidate.status}</span>
+          <div className="text-right font-telemetry text-xs text-astro-dim">
+            <div>DATE: {new Date().toISOString().split('T')[0]}</div>
+            <div className="text-cyan-glow">STATUS: {activeCandidate.status}</div>
           </div>
         </div>
 
-        {/* Prominent Scientific Disclaimer Box */}
-        <div className="bg-amber-950/20 border border-amber-900/50 rounded-xl p-3.5 text-xs text-amber-200/90 leading-relaxed space-y-1">
-          <span className="font-bold text-amber-300 block uppercase tracking-wider text-[11px]">
-            Scientific Transparency & Limitation Notice:
-          </span>
-          <p>
-            SKYENT is an exploration and preliminary analysis platform. It does not independently confirm discoveries. Any candidate source is treated as an unverified hypothesis requiring multi-epoch recovery, independent follow-up, and peer-reviewed confirmation. <strong>The platform does not claim that Planet X has been discovered.</strong>
-          </p>
+        {/* Candidate Summary */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-telemetry text-xs">
+          <div className="p-3 rounded-xl bg-astro-950 border border-astro-700/80">
+            <span className="text-[10px] text-astro-dim block uppercase">Target Designation</span>
+            <span className="font-bold text-astro-text text-sm">{activeCandidate.id}</span>
+          </div>
+          <div className="p-3 rounded-xl bg-astro-950 border border-astro-700/80">
+            <span className="text-[10px] text-astro-dim block uppercase">Classification</span>
+            <span className="font-bold text-cyan-glow">{activeCandidate.type}</span>
+          </div>
+          <div className="p-3 rounded-xl bg-astro-950 border border-astro-700/80">
+            <span className="text-[10px] text-astro-dim block uppercase">Angular Displacement</span>
+            <span className="font-bold text-astro-text">{activeCandidate.displacementArcsec.toFixed(3)}&quot;</span>
+          </div>
+          <div className="p-3 rounded-xl bg-astro-950 border border-astro-700/80">
+            <span className="text-[10px] text-astro-dim block uppercase">Detection SNR</span>
+            <span className="font-bold text-emerald-400">{activeCandidate.snr.toFixed(1)} σ</span>
+          </div>
         </div>
 
-        {/* 1. Candidate Identification Section */}
+        {/* Astrometric Table */}
         <div className="space-y-2">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-cyan-400 border-b border-slate-800 pb-1">
-            1. Candidate Overview & Classification
-          </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono bg-slate-950/60 p-3 rounded-xl border border-slate-800">
-            <div>
-              <span className="text-slate-500 text-[10px] block">Identifier:</span>
-              <span className="text-white font-bold">{activeCandidate.id}</span>
+          <h4 className="text-xs font-mono uppercase text-astro-dim font-bold">1. Astrometric Solution (Gaia DR3 Reference Frame)</h4>
+          <div className="p-3 rounded-xl bg-astro-950 border border-astro-700/80 space-y-1.5 font-telemetry text-xs">
+            <div className="flex justify-between">
+              <span className="text-astro-muted">Equatorial RA (J2000):</span>
+              <span className="text-astro-text">{activeCandidate.coordinates.raString} (±0.015&quot;)</span>
             </div>
-            <div>
-              <span className="text-slate-500 text-[10px] block">Classification:</span>
-              <span className="text-cyan-300">{activeCandidate.type}</span>
+            <div className="flex justify-between">
+              <span className="text-astro-muted">Equatorial Dec (J2000):</span>
+              <span className="text-astro-text">{activeCandidate.coordinates.decString} (±0.018&quot;)</span>
             </div>
-            <div>
-              <span className="text-slate-500 text-[10px] block">Signal-to-Noise:</span>
-              <span className="text-emerald-400 font-bold">{activeCandidate.snr.toFixed(1)} σ</span>
+            <div className="flex justify-between">
+              <span className="text-astro-muted">Displacement Rate:</span>
+              <span className="text-astro-text">{activeCandidate.displacementRateArcsecPerDay.toFixed(4)} &quot;/day</span>
             </div>
-            <div>
-              <span className="text-slate-500 text-[10px] block">Priority Score:</span>
-              <span className="text-amber-400 font-bold">{activeCandidate.rankScore.toFixed(1)} / 100</span>
+            <div className="flex justify-between">
+              <span className="text-astro-muted">Position Angle:</span>
+              <span className="text-astro-text">{activeCandidate.positionAngleDeg.toFixed(1)}°</span>
             </div>
           </div>
         </div>
 
-        {/* 2. Astrometric Coordinates & Measurements */}
+        {/* Investigator Remarks */}
         <div className="space-y-2">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-cyan-400 border-b border-slate-800 pb-1">
-            2. Astrometric Measurements (J2000 Equinox)
-          </h2>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
-              <thead>
-                <tr className="border-b border-slate-800 text-slate-400 text-[11px]">
-                  <th className="pb-1.5">Parameter</th>
-                  <th className="pb-1.5">Measured Value</th>
-                  <th className="pb-1.5">Uncertainty (1σ)</th>
-                  <th className="pb-1.5">Scientific Interpretation</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60 text-slate-300">
-                <tr>
-                  <td className="py-2 text-slate-400">Right Ascension (α)</td>
-                  <td className="py-2 text-white font-bold">{activeCandidate.coordinates.raString}</td>
-                  <td className="py-2 text-slate-500">± 0.012"</td>
-                  <td className="py-2 text-slate-400">Decimal: {activeCandidate.coordinates.ra.toFixed(6)}°</td>
-                </tr>
-                <tr>
-                  <td className="py-2 text-slate-400">Declination (δ)</td>
-                  <td className="py-2 text-white font-bold">{activeCandidate.coordinates.decString}</td>
-                  <td className="py-2 text-slate-500">± 0.015"</td>
-                  <td className="py-2 text-slate-400">Decimal: {activeCandidate.coordinates.dec.toFixed(6)}°</td>
-                </tr>
-                <tr>
-                  <td className="py-2 text-slate-400">Angular Displacement (Δθ)</td>
-                  <td className="py-2 text-cyan-300 font-bold">{activeCandidate.displacementArcsec.toFixed(3)} arcsec</td>
-                  <td className="py-2 text-slate-500">± 0.025"</td>
-                  <td className="py-2 text-slate-400">Temporal baseline: {activeCandidate.referenceEpoch} ➔ {activeCandidate.detectedEpoch}</td>
-                </tr>
-                <tr>
-                  <td className="py-2 text-slate-400">Apparent Motion Rate</td>
-                  <td className="py-2 text-cyan-300 font-bold">{activeCandidate.displacementRateArcsecPerDay.toFixed(5)} "/day</td>
-                  <td className="py-2 text-slate-500">± 0.0003 "/day</td>
-                  <td className="py-2 text-slate-400">Annual motion: {(activeCandidate.displacementRateArcsecPerDay * 365.25).toFixed(2)} "/year</td>
-                </tr>
-                <tr>
-                  <td className="py-2 text-slate-400">Apparent Magnitude (m)</td>
-                  <td className="py-2 text-slate-200 font-bold">{activeCandidate.apparentMagnitude.toFixed(2)} mag</td>
-                  <td className="py-2 text-slate-500">± 0.08 mag</td>
-                  <td className="py-2 text-slate-400">Flux variation: Δm = {activeCandidate.deltaMagnitude.toFixed(2)}</td>
-                </tr>
-                <tr>
-                  <td className="py-2 text-slate-400">PSF FWHM Consistency</td>
-                  <td className="py-2 text-emerald-400 font-bold">{activeCandidate.fwhmConsistency.toFixed(1)}%</td>
-                  <td className="py-2 text-slate-500">FWHM: {activeCandidate.psfFwhm.toFixed(2)} px</td>
-                  <td className="py-2 text-slate-400">Stellar point source match confirmed</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* 3. Dynamical Orbit Interpretation (if applicable) */}
-        {activeCandidate.orbitHypothesis && (
-          <div className="space-y-2">
-            <h2 className="text-sm font-bold uppercase tracking-wider text-cyan-400 border-b border-slate-800 pb-1">
-              3. Dynamical Orbit & Distance Constraints
-            </h2>
-            <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800 text-xs space-y-2 font-mono">
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <span className="text-slate-500 text-[10px] block">Heliocentric Distance:</span>
-                  <span className="text-cyan-300 font-bold">~{activeCandidate.orbitHypothesis.estimatedDistanceAU} AU</span>
-                </div>
-                <div>
-                  <span className="text-slate-500 text-[10px] block">Semi-Major Axis (a):</span>
-                  <span className="text-teal-300 font-bold">~{activeCandidate.orbitHypothesis.semiMajorAxisAU} AU</span>
-                </div>
-                <div>
-                  <span className="text-slate-500 text-[10px] block">Inclination (i):</span>
-                  <span className="text-slate-200 font-bold">~{activeCandidate.orbitHypothesis.inclinationDeg}°</span>
-                </div>
-              </div>
-              <p className="text-slate-300 text-[11px] font-sans pt-1 leading-relaxed">
-                {activeCandidate.orbitHypothesis.notes}
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* 4. Catalog Cross-Matches */}
-        <div className="space-y-2">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-cyan-400 border-b border-slate-800 pb-1">
-            4. Archive Cross-Matching & Null-Detection History
-          </h2>
-          <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-            {activeCandidate.matchedCatalogs.map((m, idx) => (
-              <div key={idx} className="p-2 rounded-lg bg-slate-950/60 border border-slate-800 flex items-center justify-between">
-                <span className="text-slate-300 font-bold">{m.catalog}</span>
-                <span className={m.matched ? 'text-emerald-400' : 'text-slate-500'}>
-                  {m.matched ? `MATCHED (${m.designation || 'Present'})` : 'No Match (Uncatalogued)'}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* 5. Investigator Notes (Editable in dossier) */}
-        <div className="space-y-2">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-cyan-400 border-b border-slate-800 pb-1">
-            5. Investigator Synthesis & Recommended Follow-Up
-          </h2>
+          <h4 className="text-xs font-mono uppercase text-astro-dim font-bold">2. Investigator Remarks & Verification Notes</h4>
           <textarea
             rows={4}
             value={investigatorNotes}
             onChange={(e) => setInvestigatorNotes(e.target.value)}
-            className="w-full bg-slate-950 text-slate-200 text-xs rounded-xl p-3 border border-slate-800 focus:border-cyan-500 leading-relaxed font-sans"
+            className="w-full bg-astro-950 text-astro-text text-xs rounded-xl p-3 border border-astro-700 focus:border-cyan-glow leading-relaxed font-sans"
           />
-        </div>
-
-        {/* Footer Sign-off */}
-        <div className="pt-4 border-t border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-500">
-          <span>SKYENT Research Workstation • Confidential Astronomical Dossier</span>
-          <span>Certified Algorithmic Output • WCS Tan J2000</span>
         </div>
       </div>
     </div>
   );
 };
-
